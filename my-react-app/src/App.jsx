@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { key: "overview", label: "Management Overview" },
   { key: "live", label: "Live RFID Monitor" },
   { key: "inventory", label: "Roll Inventory" },
+  { key: "storage", label: "SDY Storage" },
   { key: "shipments", label: "PK → SDY Shipments" },
   { key: "exception", label: "Exception Monitor" },
   { key: "analytics", label: "Shipment Analytics" },
@@ -268,6 +269,7 @@ function App() {
   const scannedBatch = safeArray(dashboardData?.rolls);
   const shipments = safeArray(dashboardData?.shipments);
   const allRolls = safeArray(rollsData?.rolls);
+  const storedRolls = allRolls.filter((roll) => Number(roll.current_station) === 4 && roll.status === "At SDY Storage");
 
   const availableRolls = useMemo(() => {
     return allRolls.filter((roll) => {
@@ -406,6 +408,7 @@ function App() {
     overview: "Management Overview",
     live: "Live RFID Monitor",
     inventory: "Roll Inventory",
+    storage: "Station 4 · SDY Storage",
     shipments: "PK → SDY Shipments",
     exception: "Exception Monitor",
     analytics: "Shipment Analytics",
@@ -841,6 +844,36 @@ function App() {
     );
   }
 
+  function renderSdyStorage() {
+    return (
+      <SectionCard title="Rolls at SDY Storage">
+        {error ? (
+          <EmptyState text="Unable to refresh SDY storage from the database." />
+        ) : storedRolls.length ? (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Serial</th><th>EPC</th><th>Model</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                {storedRolls.map((roll) => (
+                  <tr key={roll.epc}>
+                    <td>{roll.serial ?? "—"}</td>
+                    <td>{roll.epc}</td>
+                    <td>{roll.model_code ?? "—"}</td>
+                    <td><Badge tone="green">{roll.status}</Badge></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <EmptyState text="No rolls at SDY Storage yet." />
+        )}
+      </SectionCard>
+    );
+  }
+
   function renderDetailedContent() {
     if (loading) return <DashboardSkeleton />;
     switch (view) {
@@ -848,6 +881,8 @@ function App() {
         return renderLiveMonitor();
       case "inventory":
         return renderInventory();
+      case "storage":
+        return renderSdyStorage();
       case "shipments":
         return renderShipments();
       case "exception":

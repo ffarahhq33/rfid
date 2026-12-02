@@ -64,6 +64,10 @@ export default defineConfig(({ mode }) => {
         // ===================================
         // STATION 1 - PK STORAGE
         // ===================================
+        "/api/station4": {
+          target: "http://127.0.0.1:3101",
+          changeOrigin: true,
+        },
         "/api/station1": {
           target: "http://127.0.0.1:3101",
           changeOrigin: true,

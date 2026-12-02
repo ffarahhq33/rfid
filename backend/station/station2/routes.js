@@ -127,6 +127,7 @@ router.get("/rolls", async (req, res) => {
         lot_no,
         length_m,
         weight_kg,
+        current_station,
         status,
         ship_id
       FROM rolls

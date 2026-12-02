@@ -4,6 +4,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const pool = require("./config/db");
+const { startStorageWorker } = require("./station/station4/storage");
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -41,9 +42,8 @@ app.use("/api/station2", station2Routes);
 // Station 3 - SDY Receiving
 const station3Routes = require("./station/station3/routes");
 app.use("/api/station3", station3Routes);
+app.use("/api/station4", require("./station/station4/routes"));
 
-
-// Station 1, 3, 4, 5 will be added later.
 
 // ========================================
 // MAIN BACKEND STATUS
@@ -88,11 +88,13 @@ app.get("/api/database/test", async (req, res) => {
 // START MAIN BACKEND
 // ========================================
 app.listen(PORT, () => {
+  startStorageWorker();
   console.log("================================");
   console.log("SUGIHARA ROLLFLOW BACKEND");
   console.log(`Server: http://localhost:${PORT}`);
   console.log("Station 0: RFID Registration");
   console.log("Station 2: RFID Dispatch");
+  console.log("Station 4: SDY Storage");
   console.log("Database: PostgreSQL");
   console.log("================================");
 });
