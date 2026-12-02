@@ -1,3 +1,6 @@
+import Station3Receiving from "./components/Station3Receiving";
+import Station2CurrentTag from "./components/Station2CurrentTag";
+
 import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -26,6 +29,7 @@ import Stations from "./pages/Stations";
 import { Dialog, Badge, reducedMotion } from "./components/UI";
 import { initialRolls, pageInfo } from "./data/mock";
 import { loadRolls } from "./data/api";
+import { loadStation2Queue } from "./data/station2Queue";
 import { PageSkeleton } from "./components/Skeleton";
 
 import "./design/tokens.css";
@@ -85,6 +89,8 @@ export default function App() {
 
   // NEW: rolls called for loading on the dispatch queue.
   const [queueSelected, setQueueSelected] = useState([]);
+  const [dispatchQueue, setDispatchQueue] = useState(null);
+  const [queueError, setQueueError] = useState(false);
 
   const [events, setEvents] = useState([
     {
@@ -168,6 +174,42 @@ export default function App() {
     if (page !== 3) {
       setQueueSelected([]);
     }
+  }, [page]);
+
+  useEffect(() => {
+    if (page !== 3) return;
+
+    let active = true;
+    let busy = false;
+
+    const refreshQueue = async () => {
+      if (busy) return;
+      busy = true;
+
+      try {
+        const queue = await loadStation2Queue();
+        if (active) {
+          setDispatchQueue(queue);
+          setQueueError(false);
+        }
+      } catch (error) {
+        console.error("[Station 2 Queue]", error);
+        if (active) {
+          setDispatchQueue(null);
+          setQueueError(true);
+        }
+      } finally {
+        busy = false;
+      }
+    };
+
+    refreshQueue();
+    const timer = setInterval(refreshQueue, 5000);
+
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
   }, [page]);
 
   const dismiss = () => {
@@ -378,25 +420,7 @@ export default function App() {
           })}
         </nav>
 
-        <div className="sidebar-bottom">
-          <div className="demo-panel">
-            <Radio size={17} />
 
-            <div>
-              <strong>Frontend preview</strong>
-              <small>Mock data · readers offline</small>
-            </div>
-          </div>
-
-          <div className="profile">
-            <span className="avatar">DO</span>
-
-            <div>
-              <strong>Demo Operator</strong>
-              <small>Preview workspace</small>
-            </div>
-          </div>
-        </div>
       </aside>
 
       {menu && (
@@ -446,7 +470,9 @@ export default function App() {
               )}
             </div>
 
-            {loadFailed ? (
+            {page === 4 ? (
+              <Station3Receiving />
+            ) : loadFailed ? (
               <div
                 className="card load-error"
                 role="alert"
@@ -475,11 +501,21 @@ export default function App() {
                   <DispatchQueue
                     rolls={rolls}
                     selectedIds={queueSelected}
+                    queueData={dispatchQueue ?? {
+                      waiting: [],
+                      loading: [],
+                      dispatched: [],
+                    }}
+                    queueError={queueError}
+                    queueLoading={!dispatchQueue && !queueError}
+                    readOnly={true}
                     onCall={callQueueRoll}
                     onRemove={removeQueueRoll}
                     onConfirm={confirmQueueDispatch}
                   />
                 )}
+
+                
 
                 <Stations
                   key={page}
@@ -608,6 +644,10 @@ function DispatchQueue({
   onCall,
   onRemove,
   onConfirm,
+  queueData,
+  queueError,
+  queueLoading,
+  readOnly,
 }) {
   const [displayMode, setDisplayMode] = useState(false);
   const [now, setNow] = useState(() => new Date());
@@ -621,7 +661,7 @@ function DispatchQueue({
       roll.location.startsWith("PK"),
   );
 
-  const queue = {
+  const queue = queueData ?? {
     waiting: available.filter(
       (roll) => !selected.has(roll.id),
     ),
@@ -705,8 +745,8 @@ function DispatchQueue({
             PORT KLANG → SENDAYAN
           </span>
 
-          <h2>Dispatch queue</h2>
-          <p>Watch your Roll ID. Move to loading when called.</p>
+          <h2>Dispatch operations</h2>
+          <p>Live RFID tracking · Eligible rolls move automatically to Dispatched when enabled.</p>
         </div>
 
         <div className="queue-heading-actions">
@@ -715,6 +755,7 @@ function DispatchQueue({
               timeZone: "Asia/Kuala_Lumpur",
               hour: "2-digit",
               minute: "2-digit",
+              second: "2-digit",
             })}
 
             <small>Malaysia time</small>
@@ -737,8 +778,21 @@ function DispatchQueue({
         </div>
       </header>
 
+      <Station2CurrentTag />
+
+      <div className="queue-summary">
+        <div><strong>{queue.waiting.length.toString().padStart(2, "0")}</strong><span>Waiting</span></div>
+
+        <div><strong>{queue.dispatched.length.toString().padStart(2, "0")}</strong><span>Dispatched</span></div>
+      </div>
+
+      <div className="queue-workflow-heading">
+        <strong>DISPATCH WORKFLOW</strong>
+        <span>Live PostgreSQL queue · Times in MYT</span>
+      </div>
+
       <div className="queue-columns">
-        {columns.map(({ key, title, note, icon: Icon }) => (
+        {columns.filter(({ key }) => key !== "loading").map(({ key, title, note, icon: Icon }) => (
           <section
             key={key}
             className={`queue-column queue-${key}`}
@@ -766,17 +820,13 @@ function DispatchQueue({
                   key={roll.id}
                 >
                   <div className="queue-ticket-top">
-                    <span>ROLL</span>
-                    <span>{roll.model}</span>
+                    <strong className="queue-full-id">
+                      {roll.id}
+                    </strong>
+                    <span className="queue-model">
+                      {roll.model}
+                    </span>
                   </div>
-
-                  <strong className="queue-number">
-                    {roll.id.slice(-4)}
-                  </strong>
-
-                  <span className="queue-full-id">
-                    {roll.id}
-                  </span>
 
                   <div className="queue-ticket-details">
                     <span>{roll.length} m</span>
@@ -788,7 +838,19 @@ function DispatchQueue({
                     </span>
                   </div>
 
-                  {!displayMode && key === "waiting" && (
+                  <div className="queue-ticket-meta">
+                    <span>
+                      DOB: {roll.dob || "-"}
+                    </span>
+
+                    <span>
+                      {key === "dispatched"
+                        ? `Dispatched: ${roll.dispatchedAt || "-"}`
+                        : roll.registeredAt || "-"}
+                    </span>
+                  </div>
+
+                  {!readOnly && !displayMode && key === "waiting" && (
                     <button
                       className="queue-call"
                       onClick={() => onCall(roll.id)}
@@ -798,7 +860,7 @@ function DispatchQueue({
                     </button>
                   )}
 
-                  {!displayMode && key === "loading" && (
+                  {!readOnly && !displayMode && key === "loading" && (
                     <button
                       className="queue-return"
                       onClick={() => onRemove(roll.id)}
@@ -836,10 +898,14 @@ function DispatchQueue({
 
       <footer className="queue-footer">
         <span>
-          Mock queue · session only · roll numbers, not shipment numbers
+          {queueError
+            ? "PostgreSQL queue unavailable"
+            : queueLoading
+              ? "Loading PostgreSQL queue..."
+              : "Live PostgreSQL queue · read-only"}
         </span>
 
-        {!displayMode ? (
+        {!displayMode && !readOnly ? (
           <div>
             <button
               className="secondary"
@@ -859,7 +925,11 @@ function DispatchQueue({
             </button>
           </div>
         ) : (
-          <span>Read-only display · Esc to exit</span>
+          <span>
+            {displayMode
+              ? "Read-only display · Esc to exit"
+              : "Dispatch actions disabled"}
+          </span>
         )}
       </footer>
     </section>

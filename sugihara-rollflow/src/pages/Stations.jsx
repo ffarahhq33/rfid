@@ -1,4 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
+import LiveReports from "../components/LiveReports";
+import Station2Live from "../components/Station2Live";
+import Station2BatchProgress from "../components/Station2BatchProgress";
 import { Download, Plus } from "lucide-react";
 import {
   Card,
@@ -233,12 +236,12 @@ export default function Stations({
                 // PostgreSQL is authoritative; never generate IDs in React.
                 const result = await saveNewRoll({
                   epc: submittedEpc,
-                  model: data.model,
-                  lot: data.lot,
-                  length: Number(data.length),
-                  location: data.location,
+                  model_name: data.model,
+                  lot_no: data.lot,
+                  length_m: Number(data.length),
+                  location_code: data.location,
                 });
-                const newId = result.roll.roll_id;
+                const newId = result.roll.roll_code;
                 setTag((previous) =>
                   previous?.epc === submittedEpc
                     ? { ...previous, state: "registered", rollId: newId }
@@ -399,48 +402,11 @@ export default function Stations({
         </Card>
       </>
     );
-  if (page === 3)
-    return (
-      <>
-        <Card
-          title="Shipment details"
-          subtitle="Destination · Sendayan Roll Storage Area"
-        >
-          <div className="form-grid">
-            <label>
-              Shipment reference
-              <input readOnly value="DSP-PK-DEMO" />
-            </label>
-            <label>
-              Vehicle / transport reference
-              <input placeholder="e.g. BKL 2801" />
-            </label>
-          </div>
-        </Card>
-        {batch(
-          "Dispatch selection",
-          "Only available PK rolls can be dispatched.",
-          "Confirm dispatch",
-          () =>
-            update(
-              selected,
-              { status: "In Transit", location: "In transit" },
-              "Roll dispatched",
-            ),
-          ["Available"],
-        )}
-        <Card
-          title="Eligible PK rolls"
-          subtitle="Copy an EPC to add a mock scan"
-        >
-          <Table
-            rolls={rolls.filter((r) => r.status === "Available")}
-            onSelect={select}
-            pulse={pulse}
-          />
-        </Card>
-      </>
-    );
+  // Station 2 uses the live PostgreSQL DispatchQueue
+  // rendered in App.jsx.
+  // Old manual demo controls are intentionally removed.
+  if (page === 3) return null;
+
   if (page === 4)
     return (
       <>
@@ -628,138 +594,86 @@ export default function Stations({
       </>
     );
   if (page === 7) {
-    const exportCSV = () => {
-      const rows = [
-        ["Roll ID", "EPC", "Model", "Lot", "Length", "Location", "Status"],
-        ...filtered.map((r) => [
-          r.id,
-          r.epc,
-          r.model,
-          r.lot,
-          r.length,
-          r.location,
-          r.status,
-        ]),
-      ];
-      const csv = rows
-        .map((row) =>
-          row.map((v) => '"' + String(v).replaceAll('"', '""') + '"').join(","),
-        )
-        .join("\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-      a.download = "rollflow-demo-inventory.csv";
-      a.click();
-      URL.revokeObjectURL(a.href);
-    };
-    return (
-      <>
-        <Card
-          title="Roll traceability & inventory"
-          subtitle="Search permanent Roll IDs or currently assigned EPCs"
-          action={
-            <button className="secondary" onClick={exportCSV}>
-              <Download size={16} /> Export CSV
-            </button>
-          }
-        >
-          {controls}
-          <Table rolls={filtered} onSelect={select} pulse={pulse} />
-        </Card>
-        <Card
-          title="Movement history"
-          subtitle="Demo events retained independently of tag assignments"
-        >
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Time</th>
-                  <th>Action</th>
-                  <th>Roll / reference</th>
-                  <th>Site</th>
-                </tr>
-              </thead>
-              <tbody>
-                {events.map((e, i) => (
-                  <tr key={e.k ?? i} style={{ "--i": 0 }}>
-                    <td>{e.time}</td>
-                    <td>{e.action}</td>
-                    <td className="mono">{e.id}</td>
-                    <td>{e.site}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      </>
-    );
+    return <LiveReports />;
   }
   return (
     <>
       <Card
-        title="Inventory configuration"
-        subtitle="Settings affect this demo session only"
+        title="System information"
+        subtitle="SUGIHARA RollFlow operational configuration"
       >
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            setThreshold(Number(new FormData(e.target).get("threshold")));
-            notify("Demo stock threshold updated", "success");
-          }}
-        >
-          <div className="form-grid">
-            <label>
-              Minimum SDY stock per model
-              <input
-                name="threshold"
-                type="number"
-                min="1"
-                max="10000"
-                defaultValue={threshold}
-                required
-              />
-            </label>
-            <label>
-              Operational timezone
-              <input readOnly value="Asia/Kuala_Lumpur" />
-            </label>
-          </div>
-          <button>Save demo settings</button>
-        </form>
+        <div className="settings-row">
+          <span>System name</span>
+          <strong>SUGIHARA RollFlow</strong>
+        </div>
+
+        <div className="settings-row">
+          <span>Database platform</span>
+          <strong>PostgreSQL</strong>
+        </div>
+
+        <div className="settings-row">
+          <span>Operational timezone</span>
+          <strong>Asia/Kuala_Lumpur</strong>
+        </div>
+
+        <div className="settings-row">
+          <span>Production sites</span>
+          <strong>Port Klang / Sendayan</strong>
+        </div>
       </Card>
+
       <div className="dashboard-grid">
         <Card
-          title="Users & roles"
-          subtitle="Role examples · authentication is not connected"
+          title="Dispatch configuration"
+          subtitle="Station 2 - Port Klang"
         >
           <div className="settings-row">
-            <div>
-              <strong>Demo Operator</strong>
-              <p>All station previews</p>
-            </div>
-            <span className="subtle">Demo access</span>
+            <span>Dispatch workflow</span>
+            <strong>Automatic RFID</strong>
           </div>
+
+          <div className="settings-row">
+            <span>Destination</span>
+            <strong>Sendayan</strong>
+          </div>
+
+          <div className="settings-row">
+            <span>Automatic dispatch status</span>
+            <span className="subtle">
+              Check backend configuration
+            </span>
+          </div>
+
+          <div className="settings-row">
+            <span>RFID sensitivity</span>
+            <span className="subtle">
+              Managed on backend
+            </span>
+          </div>
+
           <p className="hint">
-            Production roles and permissions will be supplied by your backend
-            team.
+            Dispatch activation and RFID sensitivity
+            are managed on the AI PC, not from this page.
           </p>
         </Card>
-        <Card
-          title="RFID configuration"
-          subtitle="No hardware connections enabled"
-        >
-          <div className="settings-row">
-            <span>PK registration reader</span>
-            <Badge>Disconnected</Badge>
-          </div>
-          <div className="settings-row">
-            <span>SDY receiving reader</span>
-            <Badge>Disconnected</Badge>
-          </div>
-        </Card>
       </div>
+
+      <details className="station2-settings-diagnostics" open>
+        <summary>
+          Station 2 Diagnostics — Live RFID Monitoring
+        </summary>
+
+        <p className="hint">
+          Live reader activity, EPC detections,
+          RSSI, advanced operations and batch progress.
+        </p>
+
+        <Station2Live />
+
+        <Station2BatchProgress />
+      </details>
+
     </>
   );
 }

@@ -1,0 +1,129 @@
+/* Station 2 shares Station 0's tag-reader styling. */
+
+.dispatch-queue .s2-current-tag {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 12px 0 16px;
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-wash);
+  border: 1px dashed var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.dispatch-queue .s2-current-tag.ready {
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-solid);
+}
+
+.dispatch-queue .s2-current-tag.s2-ineligible {
+  background: #fff5df;
+  border: 1px solid #e9ba64;
+}
+
+.dispatch-queue .s2-current-tag.duplicate {
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-solid);
+}
+
+.dispatch-queue .s2-current-tag.checking {
+  background: var(--color-wash);
+  border: 1px solid var(--color-brand);
+}
+
+.s2-current-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.s2-current-health {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.s2-current-health.is-online {
+  background: #d8f3e3;
+  color: #166534;
+}
+
+.s2-current-health.is-offline {
+  background: #fce6e6;
+  color: #a12d2d;
+}
+
+/* Keep exactly Station 0's font and EPC grouping. */
+
+.s2-current-tag .s2-tag-number {
+  font-family: var(--font-mono);
+  font-size: clamp(1.5rem, 3.4vw, 2.75rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Additional Station 2 RFID metadata. */
+
+.s2-current-info-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 6px 0 18px;
+}
+
+.s2-current-info-grid > div {
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(130, 155, 185, 0.35);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.s2-current-info-grid small {
+  display: block;
+  margin-bottom: 6px;
+  color: #7186a0;
+  font-size: 11px;
+}
+
+.s2-current-info-grid strong {
+  display: block;
+  color: #19344f;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.s2-current-footer {
+  margin-top: 8px;
+}
+
+.s2-current-error {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #991b1b;
+}
+
+@media (max-width: 900px) {
+  .s2-current-info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 500px) {
+  .s2-current-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dispatch-queue .s2-current-tag {
+    padding: 14px;
+  }
+}

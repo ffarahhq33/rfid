@@ -28,6 +28,10 @@ app.use("/api/station1", station1Routes);
 // Station 2 - RFID Dispatch
 const station2Routes = require("./station/station2/routes");
 app.use("/api/station2", station2Routes);
+// Station 3 - SDY Receiving
+const station3Routes = require("./station/station3/routes");
+app.use("/api/station3", station3Routes);
+
 
 // Station 1, 3, 4, 5 will be added later.
 

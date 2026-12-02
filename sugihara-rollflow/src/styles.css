@@ -1669,3 +1669,1519 @@ tbody tr.clickable {
     max-height: 300px;
   }
 }
+/* STATION 2 - BLUE DISPATCH THEME */
+
+.queue-column.queue-waiting {
+  background: #e1ecf7;
+}
+
+.queue-waiting > header {
+  background: #aecbeb;
+}
+
+.queue-waiting .queue-count {
+  background: #83b0e1;
+  color: #19344f;
+}
+
+.queue-column.queue-loading {
+  background: #aecbeb;
+}
+
+.queue-loading > header {
+  background: #83b0e1;
+}
+
+.queue-loading .queue-count {
+  background: #71a5de;
+  color: #19344f;
+}
+
+.queue-column.queue-dispatched {
+  background: #d4e5f6;
+}
+
+.queue-dispatched > header {
+  background: #71a5de;
+}
+
+.queue-dispatched .queue-column-icon {
+  color: #19344f;
+}
+
+.queue-dispatched .queue-count {
+  background: #aecbeb;
+  color: #19344f;
+}
+
+.queue-column .queue-ticket {
+  background: #f8f9fb;
+  border-color: #c5d9ed;
+}
+
+.queue-call,
+.queue-return {
+  background: #e1ecf7;
+  color: #19344f;
+  border-color: #83b0e1;
+}
+
+.queue-call:hover,
+.queue-return:hover {
+  background: #aecbeb;
+}
+
+
+/* ==========================================
+   PK DISPATCH — COMPACT OPERATIONS DASHBOARD
+   ========================================== */
+
+.dispatch-queue {
+  background: #fff;
+  border-radius: 16px;
+}
+
+.queue-heading {
+  background: #fff;
+  padding: 26px 24px 16px;
+}
+
+.queue-heading h2 {
+  font-size: 25px;
+  letter-spacing: -0.6px;
+}
+
+/* Large summary counters */
+.queue-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 15px 24px 25px;
+}
+
+.queue-summary > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.queue-summary strong {
+  font-size: 36px;
+  line-height: 1;
+  color: #19344f;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.queue-summary span {
+  color: #667b8d;
+  font-size: 13px;
+}
+
+.queue-workflow-heading {
+  margin: 0 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e6ebf0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #243e55;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+.queue-workflow-heading span {
+  color: #708397;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Three workflow columns */
+.queue-columns {
+  gap: 12px;
+  padding: 14px 20px 20px;
+}
+
+.queue-column {
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.queue-column.queue-waiting {
+  background: #fbf2e4;
+}
+
+.queue-column.queue-loading {
+  background: #e7effb;
+}
+
+.queue-column.queue-dispatched {
+  background: #e6f5ef;
+}
+
+/* Column headings */
+.queue-column > header {
+  padding: 14px;
+  background: transparent;
+  border: 0;
+}
+
+.queue-waiting > header,
+.queue-loading > header,
+.queue-dispatched > header {
+  background: transparent;
+}
+
+.queue-column h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.queue-column header p,
+.queue-column-icon {
+  display: none;
+}
+
+.queue-count {
+  padding: 5px 9px;
+  background: #fff;
+  font-size: 12px;
+}
+
+.queue-waiting .queue-count {
+  background: #f6dec1;
+  color: #885329;
+}
+
+.queue-loading .queue-count {
+  background: #d1e2fa;
+  color: #315b8a;
+}
+
+.queue-dispatched .queue-count {
+  background: #ccebdd;
+  color: #287348;
+}
+
+/* Compact roll list */
+.queue-rolls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 0 10px 10px;
+  max-height: 650px;
+  overflow-y: auto;
+}
+
+/* Compact horizontal roll cards */
+.queue-column .queue-ticket {
+  position: relative;
+  background: #fff;
+  border: 0;
+  border-radius: 7px;
+  padding: 12px;
+  min-height: 75px;
+}
+
+.queue-ticket-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 58px;
+  letter-spacing: 0;
+}
+
+.queue-full-id {
+  display: block;
+  font: 600 12px/1.4 ui-monospace, monospace;
+  color: #19344f;
+  overflow-wrap: anywhere;
+}
+
+.queue-model {
+  color: #667b8d;
+  font-size: 10px;
+}
+
+.queue-ticket-details {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 9px;
+  font-size: 11px;
+  color: #64788b;
+}
+
+/* Call / Return buttons inside cards */
+.queue-call,
+.queue-return {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: auto;
+  margin: 0;
+  padding: 6px 8px;
+  font-size: 10px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.queue-empty {
+  min-height: 160px;
+}
+
+/* Footer */
+.queue-footer {
+  background: #f8fafc;
+  padding: 14px 20px;
+}
+
+@media (max-width: 650px) {
+  .queue-summary {
+    padding: 15px;
+    gap: 8px;
+  }
+
+  .queue-summary strong {
+    font-size: 25px;
+  }
+
+  .queue-summary > div {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .queue-workflow-heading {
+    margin: 0 15px;
+    flex-wrap: wrap;
+  }
+
+  .queue-rolls {
+    grid-template-columns: 1fr;
+  }
+}
+/* ===== DISPATCH COLUMN - FIT MORE ROLLS ===== */
+
+.queue-columns {
+  align-items: start;
+}
+
+.queue-column {
+  min-height: 720px;
+}
+
+.queue-column > header {
+  padding: 10px 12px;
+}
+
+.queue-rolls {
+  gap: 5px;
+  padding: 8px;
+  max-height: 640px;
+  overflow-y: auto;
+}
+
+.queue-column .queue-ticket {
+  padding: 8px 10px;
+  min-height: 58px;
+  border-radius: 6px;
+}
+
+.queue-ticket-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-right: 0;
+}
+
+.queue-full-id {
+  font: 700 11px/1.4 ui-monospace, monospace;
+  color: #19344f;
+}
+
+.queue-model {
+  font-size: 10px;
+  color: #667b8d;
+  white-space: nowrap;
+}
+
+.queue-ticket-details {
+  margin-top: 4px;
+  font-size: 10px;
+  color: #64788b;
+}
+
+.queue-ticket-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 3px;
+  font-size: 9px;
+  color: #7a8da0;
+}
+
+
+/* STATION 2 - READABLE COMPACT CARDS */
+
+.queue-column {
+  min-height: 720px;
+}
+
+.queue-rolls {
+  gap: 7px;
+  padding: 10px;
+  max-height: 660px;
+  overflow-y: auto;
+}
+
+.queue-column .queue-ticket {
+  min-height: 60px;
+  padding: 10px 12px;
+}
+
+.queue-full-id {
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 700;
+}
+
+.queue-model {
+  font-size: 11px;
+}
+
+.queue-ticket-details {
+  margin-top: 5px;
+  font-size: 11px;
+}
+
+.queue-ticket-meta {
+  margin-top: 4px;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+@media (max-width: 650px) {
+  .queue-column {
+    min-height: 350px;
+  }
+}
+
+/* ======================================
+   STATION 2 - TWO COLUMN DISPATCH
+   ====================================== */
+
+.dense-columns,
+.dense-summary {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Hide Now Loading */
+.dense-loading {
+  display: none !important;
+}
+
+/* Hide second summary count */
+.dense-summary > div:nth-child(2) {
+  display: none;
+}
+
+/* Waiting */
+.dense-waiting {
+  background: #e1ecf7;
+}
+
+.dense-waiting > header > span {
+  background: #aecbeb;
+  color: #19344f;
+}
+
+/* Dispatched */
+.dense-dispatched {
+  background: #d4e5f6;
+}
+
+.dense-dispatched > header > span {
+  background: #71a5de;
+  color: #19344f;
+}
+
+/* Compact roll cards */
+.dense-column .dense-roll {
+  background: #f8f9fb;
+  border-color: #c5d9ed;
+}
+
+.dense-transit-label {
+  background: #e1ecf7;
+  color: #315f91;
+}
+
+/* Mobile layout */
+@media (max-width: 650px) {
+  .dense-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ==========================================
+   STATION 2 - FINAL TWO COLUMN DASHBOARD
+   WAITING + DISPATCHED
+   ========================================== */
+
+/* Two equal columns */
+.queue-columns,
+.queue-display-mode .queue-columns {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px;
+}
+
+/* Remove the middle Loading column */
+.queue-column.queue-loading {
+  display: none !important;
+}
+
+/* Waiting - Light Blue */
+.queue-column.queue-waiting {
+  background: #e1ecf7 !important;
+}
+
+/* Dispatched - Blue */
+.queue-column.queue-dispatched {
+  background: #d4e5f6 !important;
+}
+
+/* Column counters */
+.queue-column.queue-waiting > header > span {
+  background: #aecbeb !important;
+  color: #19344f !important;
+}
+
+.queue-column.queue-dispatched > header > span {
+  background: #71a5de !important;
+  color: #19344f !important;
+}
+
+/* Compact roll cards */
+.queue-column .queue-ticket {
+  background: #f8f9fb !important;
+  border-color: #c5d9ed !important;
+}
+
+/* Mobile */
+@media (max-width: 650px) {
+  .queue-columns,
+  .queue-display-mode .queue-columns {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+
+/* STATION 2 - TWO COLUMN WORKFLOW */
+
+.queue-summary {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+.queue-columns,
+.queue-display-mode .queue-columns {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+/* Waiting */
+.queue-column.queue-waiting {
+  background: #e1ecf7 !important;
+}
+
+/* Dispatched */
+.queue-column.queue-dispatched {
+  background: #d4e5f6 !important;
+}
+
+/* Mobile */
+@media (max-width: 650px) {
+  .queue-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .queue-columns,
+  .queue-display-mode .queue-columns {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+
+/* SETTINGS - STATION 2 DIAGNOSTICS */
+
+.station2-settings-diagnostics {
+  margin-top: 20px;
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid #d5e2f2;
+  border-radius: 12px;
+}
+
+.station2-settings-diagnostics > summary {
+  cursor: pointer;
+  color: #19344f;
+  font-weight: 700;
+  padding: 8px 4px;
+}
+
+.station2-settings-diagnostics > .hint {
+  margin: 12px 0 18px;
+}
+
+.station2-settings-diagnostics > section {
+  margin-top: 16px;
+}
+
+
+/* =========================================
+   STATION 2 - OPERATOR READABILITY UPGRADE
+   ========================================= */
+
+/* Column headings */
+.queue-column h3 {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+}
+
+/* Main summary numbers */
+.queue-summary strong {
+  font-size: 36px !important;
+  font-weight: 750 !important;
+}
+
+/* Summary labels */
+.queue-summary span {
+  font-size: 14px !important;
+}
+
+/* Roll cards */
+.queue-column .queue-ticket {
+  padding: 13px 14px !important;
+  margin-bottom: 7px;
+  border-radius: 8px;
+  line-height: 1.5;
+}
+
+/* Roll ID and main card text */
+.queue-column .queue-ticket {
+  font-size: 14px;
+}
+
+/* Roll identifiers */
+.queue-column .queue-ticket strong {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #19344f;
+}
+
+/* Secondary roll information */
+.queue-column .queue-ticket small {
+  font-size: 12px !important;
+}
+
+/* Column counters */
+.queue-column > header > span {
+  font-size: 14px;
+}
+
+
+/* =========================================
+   PK DISPATCH - READABILITY IMPROVEMENTS
+   ========================================= */
+
+/* Page heading */
+.queue-board h2 {
+  font-size: 26px !important;
+}
+
+/* Top totals */
+.queue-summary strong {
+  font-size: 38px !important;
+  line-height: 1.2 !important;
+}
+
+.queue-summary span {
+  font-size: 14px !important;
+}
+
+/* Column titles */
+.queue-column h3 {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+}
+
+/* Each roll card */
+.queue-column .queue-ticket {
+  padding: 16px !important;
+  min-height: 90px !important;
+  line-height: 1.6 !important;
+}
+
+/* Roll ID */
+.queue-ticket strong,
+.queue-ticket .mono {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+}
+
+/* Model, length, location and timestamps */
+.queue-ticket span,
+.queue-ticket small,
+.queue-ticket p,
+.queue-ticket time {
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+}
+
+/* Column count */
+.queue-column > header > span {
+  font-size: 14px !important;
+}
+
+/* Footer and headings */
+.queue-workflow-heading,
+.queue-board footer {
+  font-size: 12px !important;
+}
+
+/* Mobile layout */
+@media (max-width: 650px) {
+  .queue-ticket strong,
+  .queue-ticket .mono {
+    font-size: 14px !important;
+  }
+}
+
+
+/* ===========================================
+   SUGIHARA ROLLFLOW
+   STATION 2 - FACTORY TV DISPLAY MODE
+   =========================================== */
+
+/* Larger column labels */
+.queue-display-mode .queue-column h3 {
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.3px;
+}
+
+/* Bigger roll counters */
+.queue-display-mode .queue-summary strong {
+  font-size: 42px !important;
+  font-weight: 800 !important;
+}
+
+.queue-display-mode .queue-summary span {
+  font-size: 15px !important;
+}
+
+/* Comfortable factory display cards */
+.queue-display-mode .queue-column .queue-ticket {
+  padding: 16px 18px !important;
+  min-height: 100px !important;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: #ffffff !important;
+  line-height: 1.5 !important;
+}
+
+/* Main Roll ID */
+.queue-display-mode .queue-ticket strong,
+.queue-display-mode .queue-ticket .mono {
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  color: #19344f !important;
+  letter-spacing: 0.2px;
+}
+
+/* Model, length and location */
+.queue-display-mode .queue-ticket span,
+.queue-display-mode .queue-ticket p {
+  font-size: 15px !important;
+  line-height: 1.5 !important;
+}
+
+/* Secondary information */
+.queue-display-mode .queue-ticket small,
+.queue-display-mode .queue-ticket time {
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+}
+
+/* Improve contrast of roll information */
+.queue-display-mode .queue-ticket {
+  color: #19344f;
+}
+
+/* Keep both workflow columns equal */
+.queue-display-mode .queue-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+
+/* Better counter badges */
+.queue-display-mode .queue-column > header > span {
+  font-size: 16px !important;
+  font-weight: 700;
+}
+
+/* Mobile remains single column */
+@media (max-width: 650px) {
+  .queue-display-mode .queue-columns {
+    grid-template-columns: 1fr !important;
+  }
+
+  .queue-display-mode .queue-ticket strong,
+  .queue-display-mode .queue-ticket .mono {
+    font-size: 15px !important;
+  }
+}
+
+
+/* ==========================================
+   STATION 2 - FACTORY STATUS COLOURS
+   AMBER = WAITING
+   GREEN = DISPATCHED
+   ========================================== */
+
+/* WAITING - AMBER */
+.queue-column.queue-waiting {
+  background: #FFF1D6 !important;
+  border-color: #F3D493 !important;
+}
+
+.queue-column.queue-waiting > header {
+  color: #854D0E !important;
+}
+
+.queue-column.queue-waiting > header > span,
+.queue-column.queue-waiting .queue-column-icon {
+  background: #F7C76A !important;
+  color: #713F12 !important;
+}
+
+.queue-column.queue-waiting .queue-ticket {
+  border-left: 4px solid #E5A135 !important;
+}
+
+/* DISPATCHED - GREEN */
+.queue-column.queue-dispatched {
+  background: #DDF4E5 !important;
+  border-color: #A6DFBB !important;
+}
+
+.queue-column.queue-dispatched > header {
+  color: #166534 !important;
+}
+
+.queue-column.queue-dispatched > header > span,
+.queue-column.queue-dispatched .queue-column-icon {
+  background: #A6DFBB !important;
+  color: #14532D !important;
+}
+
+.queue-column.queue-dispatched .queue-ticket {
+  border-left: 4px solid #22A06B !important;
+}
+
+/* Common cards */
+.queue-column .queue-ticket {
+  background: #FFFFFF !important;
+  border-radius: 9px !important;
+}
+
+/* Keep two equal columns */
+.queue-columns,
+.queue-display-mode .queue-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+/* Mobile */
+@media (max-width: 650px) {
+  .queue-columns,
+  .queue-display-mode .queue-columns {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+
+/* ==========================================
+   STATION 2 - COMPACT DISPLAY HEADER
+   ========================================== */
+
+/* Reduce header vertical space */
+.queue-board > header {
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+  margin-bottom: 0 !important;
+  min-height: auto !important;
+}
+
+/* Compact main title */
+.queue-board h2 {
+  font-size: 24px !important;
+  line-height: 1.2 !important;
+  margin: 0 0 4px !important;
+}
+
+/* Reduce subtitle spacing */
+.queue-board > header p {
+  margin: 2px 0 !important;
+  line-height: 1.3 !important;
+}
+
+/* Bring the totals closer to the title */
+.queue-summary {
+  padding: 8px 0 !important;
+  margin: 0 !important;
+  min-height: auto !important;
+  gap: 12px !important;
+}
+
+/* Keep totals prominent */
+.queue-summary strong {
+  font-size: 30px !important;
+  line-height: 1.1 !important;
+}
+
+.queue-summary span {
+  font-size: 13px !important;
+}
+
+/* Reduce workflow heading spacing */
+.queue-workflow-heading {
+  padding: 7px 0 !important;
+  margin: 0 !important;
+  min-height: auto !important;
+}
+
+/* Reduce space before coloured columns */
+.queue-columns {
+  margin-top: 4px !important;
+  gap: 12px !important;
+}
+
+/* Compact Display Mode */
+.queue-display-mode .queue-board > header {
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+
+.queue-display-mode .queue-summary {
+  padding: 6px 0 !important;
+}
+
+.queue-display-mode .queue-workflow-heading {
+  padding: 5px 0 !important;
+}
+
+
+/* ==========================================
+   STATION 2 - DISPLAY MODE LAYOUT REPAIR
+   ========================================== */
+
+/* Keep main content inside screen */
+.queue-display-mode {
+  max-height: 100vh !important;
+  overflow: hidden !important;
+}
+
+/* Balanced summary spacing */
+.queue-display-mode .queue-summary {
+  padding: 12px 20px !important;
+  margin: 0 !important;
+  gap: 16px !important;
+}
+
+/* Correct alignment of counts */
+.queue-display-mode .queue-summary > div {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+}
+
+/* Make the two columns equal height */
+.queue-display-mode .queue-columns {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  height: calc(100vh - 220px) !important;
+  min-height: 350px;
+  overflow: hidden !important;
+}
+
+/* Keep each column within viewport */
+.queue-display-mode .queue-column {
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+/* Maintain readable cards */
+.queue-display-mode .queue-ticket {
+  min-height: 80px !important;
+  margin-bottom: 8px !important;
+}
+
+/* Mobile */
+@media (max-width: 650px) {
+  .queue-display-mode {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .queue-display-mode .queue-columns {
+    grid-template-columns: 1fr !important;
+    height: auto !important;
+  }
+
+  .queue-display-mode .queue-column {
+    max-height: 60vh !important;
+  }
+}
+
+
+/* ==========================================
+   STATION 2 - SHOW ALL ROLL DETAILS
+   ========================================== */
+
+/* Allow the display to grow with its content */
+.queue-display-mode {
+  max-height: none !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+/* Both columns remain side by side */
+.queue-display-mode .queue-columns {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* Let each column contain all its roll cards */
+.queue-display-mode .queue-column {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* Remove internal scroll limits */
+.queue-display-mode .queue-column .queue-list,
+.queue-display-mode .queue-column .queue-tickets,
+.queue-display-mode .queue-column .queue-column-body {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* Keep the roll cards readable */
+.queue-display-mode .queue-ticket {
+  min-height: 75px !important;
+  padding: 12px 14px !important;
+}
+
+/* Mobile */
+@media (max-width: 650px) {
+  .queue-display-mode .queue-columns {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+
+/* ==========================================
+   STATION 2 - SHOW ALL ROLLS IN DISPLAY MODE
+   FINAL SCROLL FIX
+   ========================================== */
+
+/* Allow the board to grow naturally */
+.queue-display-mode {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* Two-column layout with automatic height */
+.queue-display-mode .queue-columns {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* Remove fixed height from the individual columns */
+.queue-display-mode .queue-column {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+
+  overflow: visible !important;
+}
+
+/* THIS IS THE ACTUAL ROLL CONTAINER */
+.queue-display-mode .queue-rolls {
+  display: flex !important;
+  flex-direction: column !important;
+
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+
+  overflow: visible !important;
+  flex: none !important;
+}
+
+/* Keep every roll card visible */
+.queue-display-mode .queue-ticket {
+  flex-shrink: 0 !important;
+  height: auto !important;
+}
+
+/* Use normal page scrolling */
+.queue-display-mode .queue-board {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* Mobile */
+@media (max-width: 650px) {
+  .queue-display-mode .queue-columns {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+
+/* ==========================================
+   STATION 2 - CLEAN OPERATOR HEADER
+   ========================================== */
+
+/* Remove duplicate Waiting / Dispatched totals */
+.queue-summary,
+.queue-display-mode .queue-summary {
+  display: none !important;
+}
+
+/* Remove redundant Dispatch Workflow heading */
+.queue-workflow-heading,
+.queue-display-mode .queue-workflow-heading {
+  display: none !important;
+}
+
+/* Reduce gap between header and status columns */
+.queue-columns,
+.queue-display-mode .queue-columns {
+  margin-top: 8px !important;
+  padding-top: 0 !important;
+}
+
+/* Keep amber and green column headings clear */
+.queue-column > header {
+  padding: 12px 14px !important;
+}
+
+/* Emphasize column counts */
+.queue-column .queue-count {
+  font-size: 18px !important;
+  font-weight: 800 !important;
+}
+
+
+/* ==========================================
+   STATION 2 - FINAL DISPLAY FOOTER FIX
+   ========================================== */
+
+/* Allow all cards to remain visible */
+.queue-display-mode {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding-bottom: 0 !important;
+}
+
+/* Footer belongs after the roll columns */
+.queue-display-mode .queue-footer {
+  position: static !important;
+  inset: auto !important;
+  width: auto !important;
+  margin-top: 12px !important;
+}
+
+/* Prevent cards from being covered */
+.queue-display-mode .queue-columns,
+.queue-display-mode .queue-rolls {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+
+/* ==========================================
+   PK DISPATCH - FOOTER AND SCROLL FIX
+   ========================================== */
+
+/* Remove the redundant footer completely */
+.queue-footer,
+.queue-display-mode .queue-footer {
+  display: none !important;
+}
+
+/* Let the whole page scroll naturally */
+body:has(.queue-display-mode) {
+  overflow-y: auto !important;
+}
+
+/* Do not clip the board */
+.queue-display-mode,
+.queue-display-mode .queue-board,
+.queue-display-mode .queue-columns,
+.queue-display-mode .queue-column,
+.queue-display-mode .queue-rolls {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* Keep two equal columns */
+.queue-display-mode .queue-columns {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+}
+
+/* Preserve the roll details */
+.queue-display-mode .queue-ticket {
+  height: auto !important;
+  flex-shrink: 0 !important;
+}
+
+@media (max-width: 650px) {
+  .queue-display-mode .queue-columns {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+
+/* SUGIHARA RollFlow - Live Reports */
+
+.live-reports {
+  display: grid;
+  gap: 18px;
+}
+
+.report-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.report-metric {
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #d5e2f2;
+  border-radius: 12px;
+}
+
+.report-metric span {
+  display: block;
+  color: #64748b;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.report-metric strong {
+  font-size: 30px;
+  color: #19344f;
+}
+
+.report-tabs,
+.report-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.report-filters label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 280px;
+  border: 1px solid #cbd9eb;
+  background: white;
+  padding: 0 10px;
+  border-radius: 8px;
+}
+
+.report-filters input {
+  border: none;
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+}
+
+.report-filters select {
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.report-status {
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #eef2f7;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.report-status.stored {
+  background: #fff1d6;
+  color: #854d0e;
+}
+
+.report-status.transit {
+  background: #ddf4e5;
+  color: #166534;
+}
+
+@media (max-width: 850px) {
+  .report-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* ==========================================
+   ROLLFLOW - LIVE ROLL JOURNEY
+   ========================================== */
+
+.roll-journey-link {
+  border: 0;
+  background: transparent;
+  padding: 2px 0;
+  color: #245b91;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.roll-journey-link:hover {
+  color: #153d65;
+}
+
+.roll-journey-link:focus-visible {
+  outline: 2px solid #245b91;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.roll-journey {
+  background: #ffffff;
+  border: 1px solid #cbd9eb;
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.roll-journey-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.roll-journey-eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #64748b;
+}
+
+.roll-journey-heading h3 {
+  margin: 7px 0;
+  font-size: 22px;
+  color: #19344f;
+  overflow-wrap: anywhere;
+}
+
+.roll-journey-heading p {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.roll-journey-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.roll-journey-timeline li {
+  display: flex;
+  gap: 16px;
+  padding-bottom: 24px;
+  position: relative;
+}
+
+.roll-journey-timeline li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  bottom: 0;
+  left: 7px;
+  width: 2px;
+  background: #d7e2f1;
+}
+
+.roll-journey-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #537db4;
+  border: 3px solid #e1ecf7;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.roll-journey-event {
+  display: grid;
+  gap: 5px;
+}
+
+.roll-journey-event strong {
+  font-size: 14px;
+  color: #19344f;
+}
+
+.roll-journey-event span,
+.roll-journey-event small {
+  font-size: 12px;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+.roll-journey-pending {
+  padding: 12px 16px;
+  background: #fff1d6;
+  border-radius: 8px;
+  color: #854d0e;
+  font-weight: 600;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+
+/* ==========================================
+   ROLLFLOW - ROLL JOURNEY MODAL
+   ========================================== */
+
+.roll-journey-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.roll-journey-dialog {
+  width: min(720px, 100%);
+  max-height: 90dvh;
+  overflow-y: auto;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.25);
+}
+
+.roll-journey-dialog .roll-journey {
+  border: none;
+  border-radius: 16px;
+}
+
+@media (max-width: 650px) {
+  .roll-journey-overlay {
+    padding: 12px;
+  }
+
+  .roll-journey-dialog {
+    max-height: 92dvh;
+  }
+}
+
+
+/* ROLLFLOW - ROLL JOURNEY STATUS */
+
+.roll-journey-status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #eef2f7;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+  margin: 4px 0 8px;
+}
+
+.roll-journey-status.status-pk_stored {
+  background: #fff1d6;
+  color: #854d0e;
+}
+
+.roll-journey-status.status-in_transit {
+  background: #ddf4e5;
+  color: #166534;
+}
+
+.roll-journey-status.status-received,
+.roll-journey-status.status-sdy_stored {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.roll-journey-pending {
+  display: grid;
+  gap: 6px;
+  background: #fff6df;
+  border-left: 4px solid #e5a135;
+  color: #854d0e;
+  padding: 14px 16px;
+  border-radius: 8px;
+}
+
+.roll-journey-pending strong {
+  font-size: 13px;
+}
+
+.roll-journey-pending span {
+  font-size: 13px;
+}
+

@@ -37,16 +37,36 @@ function registerScanRoutes(router, pool, scannedBatch) {
   async function findRoll(epc) {
     const result = await pool.query(`
       SELECT
-        epc,
-        serial,
-        model_code,
-        lot_no,
-        length_m,
-        weight_kg,
-        status,
-        ship_id
-      FROM rolls
-      WHERE epc = $1
+        r.roll_id,
+        r.roll_code,
+        r.roll_code AS serial,
+        ta.epc,
+        r.model_code,
+        r.lot_no,
+        NULL::numeric AS length_m,
+        r.weight_kg,
+        r.status,
+        CASE
+          WHEN EXISTS (
+            SELECT 1
+            FROM shipment_rolls sr
+            JOIN shipments s
+              ON s.shipment_id = sr.shipment_id
+            WHERE sr.roll_id = r.roll_id
+              AND s.status IN ('IN_TRANSIT', 'PARTIALLY_RECEIVED')
+          )
+          THEN 'OUT'
+          ELSE NULL
+        END AS ship_id
+      FROM tag_assignments ta
+      JOIN rfid_tags rt
+        ON rt.epc = ta.epc
+      JOIN rolls r
+        ON r.roll_id = ta.roll_id
+      WHERE ta.epc = $1
+        AND ta.released_at IS NULL
+      ORDER BY ta.assigned_at DESC
+      LIMIT 1
     `, [epc]);
 
     return result.rows[0] || null;
@@ -74,7 +94,7 @@ function registerScanRoutes(router, pool, scannedBatch) {
       }
 
       if (
-        roll.status !== "REGISTERED" ||
+        roll.status !== "PK_STORED" ||
         String(roll.ship_id || "").trim() !== ""
       ) {
         return res.status(409).json({

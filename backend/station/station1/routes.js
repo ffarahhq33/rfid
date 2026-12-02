@@ -20,11 +20,26 @@ function requireDashboardToken(req, res, next) {
 router.get("/inventory", requireDashboardToken, async (_req, res) => {
   try {
     const result = await pool.query(`
-      SELECT roll_id, epc, model_code, lot_no, length_m,
-             storage_location, current_station, status, registered_at
-      FROM rolls
-      WHERE current_station = 'STATION_1' AND status = 'AVAILABLE'
-      ORDER BY registered_at DESC NULLS LAST, roll_id DESC
+      SELECT
+          r.roll_id,
+          r.roll_code,
+          ta.epc,
+          r.model_code,
+          r.lot_no,
+          r.length_m,
+          sl.location_code AS storage_location,
+          r.current_station,
+          r.status,
+          r.registered_at
+      FROM rolls r
+      LEFT JOIN tag_assignments ta
+        ON ta.roll_id = r.roll_id
+       AND ta.released_at IS NULL
+      LEFT JOIN storage_locations sl
+        ON sl.location_id = r.current_location_id
+      WHERE r.current_station = 1
+        AND r.status = 'PK_STORED'
+      ORDER BY r.registered_at DESC NULLS LAST, r.roll_id DESC
     `);
     return res.json({ success: true, rolls: result.rows, total: result.rowCount });
   } catch (error) {
@@ -32,5 +47,8 @@ router.get("/inventory", requireDashboardToken, async (_req, res) => {
     return res.status(500).json({ success: false, message: 'Could not load PK storage inventory' });
   }
 });
+
+require("./receive-routes")
+  .registerReceiveRoutes(router, pool);
 
 module.exports = router;

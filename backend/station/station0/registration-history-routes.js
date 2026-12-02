@@ -8,15 +8,28 @@ function registerHistoryRoutes(router, pool, verifyToken) {
     try {
       const [result, countResult] = await Promise.all([
         pool.query(`
-          SELECT roll_id, epc, model_code, lot_no, length_m,
-                 date_of_birth::text AS date_of_birth,
-                 storage_location, registered_at,
-                 to_char(registered_at AT TIME ZONE 'Asia/Kuala_Lumpur',
-                         'YYYY-MM-DD HH24:MI:SS') AS registered_at_myt,
-                 current_station, status
-          FROM rolls
-          WHERE roll_id IS NOT NULL
-          ORDER BY roll_id DESC
+          SELECT
+              r.roll_code AS roll_id,
+              r.roll_code,
+              ta.epc,
+              r.model_code,
+              r.lot_no,
+              r.length_m,
+              sl.location_code AS storage_location,
+              r.registered_at,
+              to_char(
+                r.registered_at AT TIME ZONE 'Asia/Kuala_Lumpur',
+                'YYYY-MM-DD HH24:MI:SS'
+              ) AS registered_at_myt,
+              r.current_station,
+              r.status
+          FROM rolls r
+          LEFT JOIN tag_assignments ta
+            ON ta.roll_id = r.roll_id
+           AND ta.released_at IS NULL
+          LEFT JOIN storage_locations sl
+            ON sl.location_id = r.current_location_id
+          ORDER BY r.roll_id DESC
           LIMIT $1
         `, [limit]),
         pool.query(`SELECT COUNT(*)::int AS total FROM rolls WHERE roll_id IS NOT NULL`)

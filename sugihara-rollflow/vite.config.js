@@ -5,8 +5,12 @@ import react from "@vitejs/plugin-react";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "STATION0_");
 
-  return {
+  const config = {
     plugins: [react()],
+
+    preview: {
+      allowedHosts: ["rfid-roll.sugidigital.org"],
+    },
 
     server: {
       host: "127.0.0.1",
@@ -16,7 +20,7 @@ export default defineConfig(({ mode }) => {
         // STATION 0 - REGISTRATION & RFID
         // ===================================
         "/api/station0": {
-          target: "http://127.0.0.1:3001",
+          target: "http://127.0.0.1:3101",
           changeOrigin: true,
 
           configure(proxy) {
@@ -56,7 +60,7 @@ export default defineConfig(({ mode }) => {
         // STATION 1 - PK STORAGE
         // ===================================
         "/api/station1": {
-          target: "http://127.0.0.1:3001",
+          target: "http://127.0.0.1:3101",
           changeOrigin: true,
 
           configure(proxy) {
@@ -71,4 +75,37 @@ export default defineConfig(({ mode }) => {
       },
     },
   };
+
+  // Reuse Station 0/1 API rules in preview mode.
+  config.preview.proxy = {
+    ...config.server.proxy,
+
+    "/api/status": {
+      target: "http://127.0.0.1:3101",
+      changeOrigin: true,
+    },
+
+    
+    "/api/station3/status": {
+      target: "http://127.0.0.1:3101",
+      changeOrigin: true,
+    },
+
+    "/api/station3/rolls": {
+      target: "http://127.0.0.1:3101",
+      changeOrigin: true,
+    },
+
+    "/api/station3/shipments": {
+      target: "http://127.0.0.1:3101",
+      changeOrigin: true,
+    },
+
+    "/api/station2": {
+      target: "http://127.0.0.1:3101",
+      changeOrigin: true,
+    },
+  };
+
+  return config;
 });

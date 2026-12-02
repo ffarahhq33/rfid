@@ -92,7 +92,7 @@ export async function loadStation1Inventory() {
     throw new Error(result?.message || `PK storage request failed: HTTP ${response.status}`);
   }
   return result.rolls.map((roll) => ({
-    id: roll.roll_id,
+    id: roll.roll_code || roll.roll_id,
     epc: roll.epc,
     model: roll.model_code,
     lot: roll.lot_no || "—",
