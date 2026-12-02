@@ -5,6 +5,9 @@ function registerReaderRoutes(router) {
 
   // Temporary latest scan
   let latestScan = null;
+  require("../../trial-reset").onReset(
+    () => { latestScan = null; }
+  );
 
   function authenticate(req, res, next) {
     const expected =

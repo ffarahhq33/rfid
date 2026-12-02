@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import LiveReports from "../components/LiveReports";
 import Station2Live from "../components/Station2Live";
+import DeviceMonitoring from "../components/DeviceMonitoring";
 import Station2BatchProgress from "../components/Station2BatchProgress";
 import { Download, Plus } from "lucide-react";
 import {
@@ -625,6 +626,8 @@ export default function Stations({
   }
   return (
     <>
+      <DeviceMonitoring />
+
       <Card
         title="System information"
         subtitle="SUGIHARA RollFlow operational configuration"

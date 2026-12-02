@@ -2,6 +2,9 @@ const crypto = require("crypto");
 
 function attachDetectionMonitor(router) {
   const detections = new Map();
+  require("../../trial-reset").onReset(
+    () => detections.clear()
+  );
 
   function authorized(req) {
     const expected = process.env.RFID_INGEST_TOKEN || "";

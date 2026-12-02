@@ -5,7 +5,7 @@ const REFRESH_MS = 3000;
 async function storeReceivedRolls() {
   return pool.query(`
     UPDATE rolls
-    SET current_station = '4', status = 'At SDY Storage', updated_at = NOW()
+    SET current_station = '4', status = 'SDY_STORED', updated_at = NOW()
     WHERE current_station::text = '3' AND status = 'SDY_RECEIVED'
   `);
 }

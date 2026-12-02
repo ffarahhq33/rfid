@@ -9,7 +9,7 @@ router.get("/inventory", async (_req, res) => {
       SELECT roll_id, roll_code, epc, model_code, lot_no, length_m,
              status, current_station, registered_at
       FROM rolls
-      WHERE current_station::text = '4' AND status = 'At SDY Storage'
+      WHERE current_station::text = '4' AND status = 'SDY_STORED'
       ORDER BY updated_at DESC, roll_id
     `);
     res.json({ success: true, rolls: rows });

@@ -97,7 +97,7 @@ export default function Station3Receiving() {
     {
       title: "Waiting",
       key: "waiting",
-      note: "In transit from Port Klang",
+      note: "(Dispatched from Port Klang)",
       icon: Clock3,
       items: waiting
     },
@@ -111,7 +111,7 @@ export default function Station3Receiving() {
   ];
 
   return (
-    <section className="dispatch-queue">
+    <section className="dispatch-queue station3-compact">
 
       <header className="queue-heading">
         <div>
@@ -202,39 +202,35 @@ export default function Station3Receiving() {
 
               {items.map(roll => (
                 <article
-                  className="queue-ticket"
+                  className="queue-ticket station3-ticket"
                   key={`${roll.shipment_id}-${roll.roll_id}`}
                 >
                   <div className="queue-ticket-top">
                     <strong className="queue-full-id">
                       {roll.roll_code}
                     </strong>
-
                     <span className="queue-model">
                       {roll.model_code}
                     </span>
                   </div>
 
                   <div className="queue-ticket-details">
-                    <span>{roll.length_m} m</span>
+                    <span>{Number(roll.length_m)} m</span>
                     <span>Lot: {roll.lot_no || "-"}</span>
                   </div>
 
                   <div className="queue-ticket-meta">
                     <span>DOB: {roll.date_of_birth || "-"}</span>
-                    <span>Vehicle: {roll.vehicle_no || "-"}</span>
-                  </div>
-
-                  <div className="queue-ticket-meta">
-                    <span>EPC: {roll.epc || "-"}</span>
-                  </div>
-
-                  <div className="queue-ticket-meta">
                     <span>
                       {key === "waiting"
                         ? `Dispatched: ${formatTime(roll.dispatched_at)}`
                         : `Received: ${formatTime(roll.received_at)}`}
                     </span>
+                  </div>
+
+                  <div className="queue-ticket-meta station3-extra">
+                    <span>EPC: {roll.epc || "-"}</span>
+                    <span>Vehicle: {roll.vehicle_no || "-"}</span>
                   </div>
                 </article>
               ))}

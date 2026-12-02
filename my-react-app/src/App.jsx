@@ -269,7 +269,7 @@ function App() {
   const scannedBatch = safeArray(dashboardData?.rolls);
   const shipments = safeArray(dashboardData?.shipments);
   const allRolls = safeArray(rollsData?.rolls);
-  const storedRolls = allRolls.filter((roll) => Number(roll.current_station) === 4 && roll.status === "At SDY Storage");
+  const storedRolls = allRolls.filter((roll) => Number(roll.current_station) === 4 && roll.status === "SDY_STORED");
 
   const availableRolls = useMemo(() => {
     return allRolls.filter((roll) => {

@@ -1,0 +1,31 @@
+
+# Dependencies
+node_modules/
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+dist.before-*/
+build/
+
+# Temporary backups
+*.bak
+*.bak.*
+*.backup
+*.backup-*
+*.before-*
+*.pre-activation-*
+
+# Logs and temporary files
+*.log
+__pycache__/
+*.pyc
+
+# Editor and operating system files
+.vscode/
+.DS_Store
+Thumbs.db

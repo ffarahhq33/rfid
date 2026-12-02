@@ -1,0 +1,14 @@
+{
+  "station": 1,
+  "station_name": "PK Store",
+  "api_url": "http://100.109.37.96:3101/api/station1/receive",
+  "location_code": "PK-A01",
+  "reader": {
+    "connection": "serial",
+    "port": "/dev/ttyUSB0",
+    "baudrate": 57600,
+    "rssi_threshold": -50,
+    "duplicate_delay_seconds": 3
+  },
+  "receiving_enabled": false
+}

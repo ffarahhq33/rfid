@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 
 import Dashboard from "./pages/Dashboard";
+import TrialReset from "./components/TrialReset";
 import Stations from "./pages/Stations";
 import { Dialog, Badge, reducedMotion } from "./components/UI";
 import { initialRolls, pageInfo } from "./data/mock";
@@ -463,10 +464,18 @@ export default function App() {
               </div>
 
               {page === 0 && (
-                <button onClick={() => navigate(1)}>
-                  <ScanLine size={17} />
-                  Register roll
-                </button>
+                <div style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  flexWrap: "wrap"
+                }}>
+                  <TrialReset />
+                  <button onClick={() => navigate(1)}>
+                    <ScanLine size={17} />
+                    Register roll
+                  </button>
+                </div>
               )}
             </div>
 
