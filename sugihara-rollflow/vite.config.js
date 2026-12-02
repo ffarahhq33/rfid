@@ -24,6 +24,11 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
         },
 
+        "/api/device-health/fault-history": {
+          target: "http://127.0.0.1:3101",
+          changeOrigin: true,
+        },
+
         "/api/station0": {
           target: "http://127.0.0.1:3101",
           changeOrigin: true,

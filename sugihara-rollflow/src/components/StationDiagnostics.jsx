@@ -334,26 +334,54 @@ export default function StationDiagnostics({
         <p>Select a station to monitor its operations</p>
       </div>
 
-      <div className="diag-station-grid">
-        {stations.map(({ id, name, icon: Icon }) => (
-          <button
-            type="button"
-            key={id}
-            className={`diag-station-button ${
-              selected === id ? "active" : ""
-            }`}
-            aria-pressed={selected === id}
-            onClick={() => setSelected(id)}
-          >
-            <Icon size={23} />
+      {[
+        {
+          title: "RFID device stations",
+          description: "Raspberry Pi and RFID reader",
+          type: "rfid",
+          ids: [0, 2, 3, 5]
+        },
+        {
+          title: "Automatic process stations",
+          description: "Backend managed — no dedicated Pi",
+          type: "automatic",
+          ids: [1, 4]
+        }
+      ].map(group => (
+        <section
+          key={group.type}
+          className="diag-group"
+        >
+          <div className="diag-group-heading">
+            <h4>{group.title}</h4>
+            <p className="hint">{group.description}</p>
+          </div>
 
-            <div>
-              <strong>Station {id}</strong>
-              <span>{name}</span>
-            </div>
-          </button>
-        ))}
-      </div>
+          <div className={
+            `diag-station-grid diag-${group.type}-grid`
+          }>
+            {stations
+              .filter(s => group.ids.includes(s.id))
+              .map(({ id, name, icon: Icon }) => (
+                <button
+                  type="button"
+                  key={id}
+                  className={`diag-station-button ${
+                    selected === id ? "active" : ""
+                  }`}
+                  aria-pressed={selected === id}
+                  onClick={() => setSelected(id)}
+                >
+                  <Icon size={23} />
+                  <div>
+                    <strong>Station {id}</strong>
+                    <span>{name}</span>
+                  </div>
+                </button>
+              ))}
+          </div>
+        </section>
+      ))}
 
       <div className="control-section-heading">
         <h3>Station {selected} — {station.name}</h3>

@@ -4267,3 +4267,349 @@ body:has(.queue-display-mode) {
     padding: 12px;
   }
 }
+
+
+/* ROLLFLOW COMPACT INFRASTRUCTURE */
+
+.infra-device-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.infra-device-grid .infra-device {
+  padding: 18px;
+}
+
+.infra-device-grid .infra-metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.infra-device-grid .infra-metric {
+  padding: 12px;
+  gap: 7px;
+}
+
+.infra-device-grid .infra-value {
+  font-size: 25px;
+}
+
+.infra-device-grid .infra-device-heading h3 {
+  font-size: 16px;
+}
+
+.infra-device-grid .infra-connections {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.infra-device-grid .infra-status {
+  font-size: 11px;
+  padding: 5px 8px;
+}
+
+.infra-device-grid .infra-detail-grid {
+  grid-template-columns: 1fr;
+}
+
+.infra-device-grid .infra-footer {
+  flex-wrap: wrap;
+}
+
+.infra-device-grid .infra-expand {
+  margin-top: 12px;
+}
+
+.infra-device-grid .infra-device-header {
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.infra-device-grid .infra-notice {
+  margin-bottom: 0;
+}
+
+@media (max-width: 1100px) {
+  .infra-device-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .infra-device-grid .infra-connections {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ROLLFLOW ACTIVE FAULT MONITORING */
+
+.overview-fault-panel {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 18px 0;
+}
+
+.overview-fault-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.overview-fault-heading h3 {
+  font-size: 15px;
+  margin: 0;
+}
+
+.overview-fault-heading > span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.overview-fault-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.overview-fault-row > svg {
+  flex-shrink: 0;
+}
+
+.overview-fault-row.good {
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.overview-fault-row.warning {
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.overview-fault-row.critical {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.overview-fault-row strong {
+  font-size: 13px;
+}
+
+.overview-fault-row p {
+  font-size: 12px;
+  margin: 5px 0 0;
+  line-height: 1.5;
+}
+
+.overview-fault-message {
+  flex: 1;
+  min-width: 0;
+}
+
+.overview-fault-panel > .hint {
+  font-size: 11px;
+  margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+  .overview-fault-row {
+    flex-wrap: wrap;
+  }
+}
+
+
+
+/* ROLLFLOW DIAGNOSTIC GROUPS */
+
+.diag-group {
+  margin-bottom: 18px;
+}
+
+.diag-group-heading {
+  margin-bottom: 10px;
+}
+
+.diag-group-heading h4 {
+  font-size: 14px;
+  margin: 0 0 4px;
+}
+
+.diag-group-heading p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.control-centre .diag-rfid-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.control-centre .diag-automatic-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.control-centre .diag-group .diag-station-button {
+  min-height: 85px;
+  padding: 12px !important;
+}
+
+.control-centre .diag-automatic-grid .diag-station-button {
+  flex-direction: row;
+  text-align: left;
+}
+
+.control-centre .diag-automatic-grid .diag-station-button svg {
+  color: #2563eb;
+}
+
+.control-centre .diag-automatic-grid .diag-station-button.active {
+  background: #eff6ff !important;
+  border-color: #60a5fa !important;
+  color: #1d4ed8 !important;
+  box-shadow: none;
+}
+
+@media (max-width: 760px) {
+  .control-centre .diag-rfid-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+
+/* ROLLFLOW RECENT FAULT HISTORY */
+
+.fault-history {
+  border-top: 1px solid #e2e8f0;
+  margin-top: 16px;
+  padding-top: 14px;
+}
+
+.fault-history > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-size: 14px;
+  list-style: none;
+}
+
+.fault-history > summary::-webkit-details-marker {
+  display: none;
+}
+
+.fault-history > summary > svg {
+  color: #7c3aed;
+}
+
+.fault-history > summary::after {
+  content: "＋";
+  color: #64748b;
+}
+
+.fault-history[open] > summary::after {
+  content: "−";
+}
+
+.fault-history-count {
+  margin-left: auto;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.fault-history-content {
+  margin-top: 14px;
+}
+
+.fault-history-event {
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  margin-bottom: 10px;
+}
+
+.fault-history-event-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.fault-history-event-header strong {
+  font-size: 13px;
+}
+
+.fault-history-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.fault-history-badge {
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.fault-history-badge.critical {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.fault-history-badge.warning,
+.fault-history-badge.unresolved {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.fault-history-badge.resolved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.fault-history-times {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+  padding: 12px 0;
+  border-top: 1px solid #f1f5f9;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.fault-history-times > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.fault-history-times span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.fault-history-times strong {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.fault-history-error {
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+@media (max-width: 850px) {
+  .fault-history-times {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

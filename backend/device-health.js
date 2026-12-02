@@ -170,20 +170,8 @@ router.post("/heartbeat", (req, res) => {
   res.json({ success: true });
 });
 
-router.get("/status", async (req, res) => {
-  const local = [
-    "127.0.0.1",
-    "::1",
-    "::ffff:127.0.0.1"
-  ].includes(req.socket.remoteAddress);
-
-  if (!local) {
-    return res.status(403).json({
-      success: false
-    });
-  }
-
-  const results = await Promise.all(
+async function getDeviceStatus() {
+  return await Promise.all(
     devices.map(async device => {
       if (device.planned) {
         return {
@@ -248,6 +236,23 @@ router.get("/status", async (req, res) => {
     })
   );
 
+}
+
+router.get("/status", async (req, res) => {
+  const local = [
+    "127.0.0.1",
+    "::1",
+    "::ffff:127.0.0.1"
+  ].includes(req.socket.remoteAddress);
+
+  if (!local) {
+    return res.status(403).json({
+      success: false
+    });
+  }
+
+  const results = await getDeviceStatus();
+
   res.set("Cache-Control", "no-store");
 
   res.json({
@@ -256,5 +261,53 @@ router.get("/status", async (req, res) => {
     devices: results
   });
 });
+
+router.get("/fault-history", async (req, res) => {
+  const local = [
+    "127.0.0.1",
+    "::1",
+    "::ffff:127.0.0.1"
+  ].includes(req.socket.remoteAddress);
+
+  if (!local) {
+    return res.status(403).json({ success: false });
+  }
+
+  try {
+    const pool = require("./config/db");
+
+    const result = await pool.query(`
+      SELECT
+        id, station, fault_code, severity,
+        message, recommended_action,
+        first_detected_at, last_detected_at,
+        resolved_at,
+        EXTRACT(EPOCH FROM (
+          COALESCE(resolved_at, NOW()) -
+          first_detected_at
+        ))::int AS duration_seconds
+      FROM public.device_fault_events
+      ORDER BY first_detected_at DESC, id DESC
+      LIMIT 10
+    `);
+
+    res.set("Cache-Control", "no-store");
+
+    res.json({
+      success: true,
+      events: result.rows
+    });
+
+  } catch (error) {
+    console.error("[FAULT HISTORY]", error.message);
+
+    res.status(503).json({
+      success: false,
+      message: "Fault history unavailable"
+    });
+  }
+});
+
+router.getDeviceStatus = getDeviceStatus;
 
 module.exports = router;

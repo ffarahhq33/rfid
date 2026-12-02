@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Cpu, Server, Warehouse } from "lucide-react";
+import { Cpu, Warehouse } from "lucide-react";
+import { freshness } from "./InfrastructureMonitoring";
+import DeviceFaults, { detectFaults } from "./DeviceFaults";
 
 const expectedDevices = [
   { station: 0, name: "Registration" },
@@ -10,6 +12,11 @@ const expectedDevices = [
 
 const labels = {
   ONLINE: "Online",
+  LIVE: "Live",
+  STALE: "Stale",
+  CLOCK_MISMATCH: "Clock mismatch",
+  INVALID_TIMESTAMP: "Invalid timestamp",
+  NOT_AVAILABLE: "Unavailable",
   UNREACHABLE: "Unreachable",
   CONNECTED: "Connected",
   NOT_CONNECTED: "Not connected",
@@ -43,7 +50,7 @@ function relativeHeartbeat(value) {
 
 function Status({ value }) {
   const positive = [
-    "ONLINE", "CONNECTED", "ACTIVE"
+    "ONLINE", "CONNECTED", "ACTIVE", "LIVE"
   ].includes(value);
 
   const negative = [
@@ -86,14 +93,21 @@ export default function DeviceMonitoring({ onSelectStation }) {
   const [devices, setDevices] = useState([]);
   const [error, setError] = useState("");
   const [connected, setConnected] = useState(false);
+  const [receivedAt, setReceivedAt] = useState(null);
+  const [now, setNow] = useState(performance.now());
 
   useEffect(() => {
     let active = true;
     let timer;
     let controller;
 
+    const clock = setInterval(
+      () => setNow(performance.now()), 1000
+    );
+
     async function refresh() {
       controller = new AbortController();
+      const started = performance.now();
 
       const timeout = setTimeout(
         () => controller.abort(), 8000
@@ -120,12 +134,16 @@ export default function DeviceMonitoring({ onSelectStation }) {
 
         if (active) {
           setDevices(data.devices);
+          setReceivedAt(started);
+          setNow(performance.now());
           setConnected(true);
           setError("");
         }
       } catch {
         if (active) {
           setConnected(false);
+          setDevices([]);
+          setReceivedAt(null);
           setError("Cannot connect to monitoring API");
         }
       } finally {
@@ -142,19 +160,50 @@ export default function DeviceMonitoring({ onSelectStation }) {
     return () => {
       active = false;
       clearTimeout(timer);
+      clearInterval(clock);
       controller?.abort();
     };
   }, []);
 
-  const online = connected
-    ? devices.filter(d => d.piStatus === "ONLINE").length
-    : "-";
+  const elapsed = receivedAt === null
+    ? 0
+    : Math.max(0, (now - receivedAt) / 1000);
 
-  const apiConnected = connected
-    ? devices.filter(
-        d => d.apiStatus === "CONNECTED"
-      ).length
-    : "-";
+  const commissioned = devices.filter(
+    d => d.piStatus !== "PLANNED"
+  );
+
+  const heartbeatCurrent = d =>
+    d?.apiStatus === "CONNECTED" &&
+    Number.isFinite(d.secondsAgo) &&
+    d.secondsAgo + elapsed < 30;
+
+  const online = commissioned.filter(
+    d => d.piStatus === "ONLINE"
+  ).length;
+
+  const running = commissioned.filter(
+    d => heartbeatCurrent(d) &&
+      d.serviceStatus === "ACTIVE"
+  ).length;
+
+  const live = commissioned.filter(
+    d => freshness(d, elapsed) === "LIVE"
+  ).length;
+
+  const faults = connected
+    ? detectFaults(devices, elapsed)
+    : [];
+
+  const coverageComplete = connected &&
+    expectedDevices.every(item =>
+      devices.some(d => d.station === item.station)
+    );
+
+  const ratio = value =>
+    coverageComplete
+      ? `${value}/${commissioned.length}`
+      : "—";
 
   const rowStyle = {
     display: "flex",
@@ -172,14 +221,14 @@ export default function DeviceMonitoring({ onSelectStation }) {
     }}>
       <div style={rowStyle}>
         <div>
-          <h2>Device & Connectivity Monitoring</h2>
+          <h2>System Health Overview</h2>
           <p className="hint">
-            Raspberry Pi and RFID reader health
+            Device connectivity and active fault monitoring
           </p>
         </div>
 
         <Status value={
-          connected ? "ONLINE" : "UNKNOWN"
+          connected ? "CONNECTED" : "UNKNOWN"
         } />
       </div>
 
@@ -191,12 +240,10 @@ export default function DeviceMonitoring({ onSelectStation }) {
         margin: "18px 0"
       }}>
         {[
-          ["Installed devices", 3],
-          ["Pi online", online],
-          ["Readers running", connected
-            ? devices.filter(d => d.serviceStatus === "ACTIVE").length
-            : "-"],
-          ["Planned", 1]
+          ["Pi online", ratio(online)],
+          ["RFID services", ratio(running)],
+          ["Live telemetry", ratio(live)],
+          ["Active faults", coverageComplete ? faults.length : "—"]
         ].map(([label, value]) => (
           <div key={label} style={{
             background: "#F1F5F9",
@@ -214,6 +261,12 @@ export default function DeviceMonitoring({ onSelectStation }) {
         ))}
       </div>
 
+      <DeviceFaults
+        faults={faults}
+        connected={coverageComplete}
+        onSelectStation={onSelectStation}
+      />
+
       {error && (
         <p role="alert" style={{ color: "#B91C1C" }}>
           {error}
@@ -226,12 +279,13 @@ export default function DeviceMonitoring({ onSelectStation }) {
           "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
         gap: 14
       }}>
-        {expectedDevices.map(item => {
+        {(connected ? devices : expectedDevices).map(item => {
           const d = devices.find(
             x => x.station === item.station
           );
 
-          const planned = item.station === 5;
+          const planned = connected &&
+            d?.piStatus === "PLANNED";
 
           return (
             <article key={item.station} style={{
@@ -273,7 +327,7 @@ export default function DeviceMonitoring({ onSelectStation }) {
                 <span>API connection</span>
                 <Status value={
                   planned ? "NOT_CONFIGURED"
-                  : connected ? d?.apiStatus
+                  : connected ? (heartbeatCurrent(d) ? "CONNECTED" : "NOT_CONNECTED")
                   : "UNKNOWN"
                 } />
               </div>
@@ -282,7 +336,17 @@ export default function DeviceMonitoring({ onSelectStation }) {
                 <span>RFID service</span>
                 <Status value={
                   planned ? "NOT_CONFIGURED"
-                  : connected ? d?.serviceStatus
+                  : connected && heartbeatCurrent(d) ? d?.serviceStatus
+                  : "UNKNOWN"
+                } />
+              </div>
+
+              <div style={rowStyle}>
+                <span>Telemetry</span>
+                <Status value={
+                  planned ? "NOT_CONFIGURED"
+                  : connected && d
+                  ? freshness(d, elapsed)
                   : "UNKNOWN"
                 } />
               </div>

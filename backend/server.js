@@ -15,10 +15,10 @@ const PORT = process.env.PORT || 3001;
 app.use(cors());
 app.use(express.json());
 
-app.use(
-  "/api/device-health",
-  require("./device-health")
-);
+const deviceHealth = require("./device-health");
+const { startFaultMonitor } = require("./device-fault-monitor");
+
+app.use("/api/device-health", deviceHealth);
 
 const trialReset = require("./trial-reset");
 
@@ -89,6 +89,7 @@ app.get("/api/database/test", async (req, res) => {
 // ========================================
 app.listen(PORT, () => {
   startStorageWorker();
+  startFaultMonitor(deviceHealth.getDeviceStatus);
   console.log("================================");
   console.log("SUGIHARA ROLLFLOW BACKEND");
   console.log(`Server: http://localhost:${PORT}`);
