@@ -19,6 +19,11 @@ export default defineConfig(({ mode }) => {
         // ===================================
         // STATION 0 - REGISTRATION & RFID
         // ===================================
+        "/api/device-health/status": {
+          target: "http://127.0.0.1:3101",
+          changeOrigin: true,
+        },
+
         "/api/station0": {
           target: "http://127.0.0.1:3101",
           changeOrigin: true,
@@ -79,6 +84,11 @@ export default defineConfig(({ mode }) => {
   // Reuse Station 0/1 API rules in preview mode.
   config.preview.proxy = {
     ...config.server.proxy,
+
+    "/api/trial-reset": {
+      target: "http://127.0.0.1:3101",
+      changeOrigin: true,
+    },
 
     "/api/status": {
       target: "http://127.0.0.1:3101",

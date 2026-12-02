@@ -225,3 +225,9 @@
   .s2-health { justify-content: flex-start; }
   .s2-advanced summary small { display: none; }
 }
+
+/* Dynamic automatic dispatch indicator */
+.s2-locked.enabled {
+  color: #166534;
+  background: #dcfce7;
+}

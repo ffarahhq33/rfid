@@ -14,6 +14,16 @@ const PORT = process.env.PORT || 3001;
 app.use(cors());
 app.use(express.json());
 
+app.use(
+  "/api/device-health",
+  require("./device-health")
+);
+
+const trialReset = require("./trial-reset");
+
+app.use(trialReset.guard);
+app.use("/api/trial-reset", trialReset.router(pool));
+
 // ========================================
 // STATION ROUTES
 // ========================================

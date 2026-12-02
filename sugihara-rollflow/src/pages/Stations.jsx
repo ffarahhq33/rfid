@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import LiveReports from "../components/LiveReports";
-import Station2Live from "../components/Station2Live";
-import Station2BatchProgress from "../components/Station2BatchProgress";
+import SystemControlCentre from "./SystemControlCentre";
 import { Download, Plus } from "lucide-react";
 import {
   Card,
@@ -596,84 +595,5 @@ export default function Stations({
   if (page === 7) {
     return <LiveReports />;
   }
-  return (
-    <>
-      <Card
-        title="System information"
-        subtitle="SUGIHARA RollFlow operational configuration"
-      >
-        <div className="settings-row">
-          <span>System name</span>
-          <strong>SUGIHARA RollFlow</strong>
-        </div>
-
-        <div className="settings-row">
-          <span>Database platform</span>
-          <strong>PostgreSQL</strong>
-        </div>
-
-        <div className="settings-row">
-          <span>Operational timezone</span>
-          <strong>Asia/Kuala_Lumpur</strong>
-        </div>
-
-        <div className="settings-row">
-          <span>Production sites</span>
-          <strong>Port Klang / Sendayan</strong>
-        </div>
-      </Card>
-
-      <div className="dashboard-grid">
-        <Card
-          title="Dispatch configuration"
-          subtitle="Station 2 - Port Klang"
-        >
-          <div className="settings-row">
-            <span>Dispatch workflow</span>
-            <strong>Automatic RFID</strong>
-          </div>
-
-          <div className="settings-row">
-            <span>Destination</span>
-            <strong>Sendayan</strong>
-          </div>
-
-          <div className="settings-row">
-            <span>Automatic dispatch status</span>
-            <span className="subtle">
-              Check backend configuration
-            </span>
-          </div>
-
-          <div className="settings-row">
-            <span>RFID sensitivity</span>
-            <span className="subtle">
-              Managed on backend
-            </span>
-          </div>
-
-          <p className="hint">
-            Dispatch activation and RFID sensitivity
-            are managed on the AI PC, not from this page.
-          </p>
-        </Card>
-      </div>
-
-      <details className="station2-settings-diagnostics" open>
-        <summary>
-          Station 2 Diagnostics — Live RFID Monitoring
-        </summary>
-
-        <p className="hint">
-          Live reader activity, EPC detections,
-          RSSI, advanced operations and batch progress.
-        </p>
-
-        <Station2Live />
-
-        <Station2BatchProgress />
-      </details>
-
-    </>
-  );
+  return <SystemControlCentre />;
 }

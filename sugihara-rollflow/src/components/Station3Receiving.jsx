@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Clock3, PackageCheck } from "lucide-react";
+import { Clock3, PackageCheck, Maximize2, Minimize2 } from "lucide-react";
 
 const formatTime = (value) =>
   value
@@ -14,6 +14,56 @@ export default function Station3Receiving() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [lastUpdate, setLastUpdate] = useState(null);
+
+  const [currentTime, setCurrentTime] = useState(new Date());
+  const [displayMode, setDisplayMode] = useState(false);
+
+  useEffect(() => {
+    const timer = setInterval(
+      () => setCurrentTime(new Date()), 1000
+    );
+
+    const syncFullscreen = () => {
+      setDisplayMode(
+        document.fullscreenElement?.id ===
+        "station3-receiving-board"
+      );
+    };
+
+    document.addEventListener(
+      "fullscreenchange", syncFullscreen
+    );
+
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener(
+        "fullscreenchange", syncFullscreen
+      );
+    };
+  }, []);
+
+  async function toggleDisplayMode() {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await document.getElementById(
+          "station3-receiving-board"
+        ).requestFullscreen();
+      }
+    } catch {
+      window.alert("Display mode is unavailable.");
+    }
+  }
+
+  const malaysiaTime = currentTime.toLocaleTimeString(
+    "en-GB",
+    {
+      timeZone: "Asia/Kuala_Lumpur",
+      hour12: false
+    }
+  );
+
 
   useEffect(() => {
     let active = true;
@@ -97,7 +147,7 @@ export default function Station3Receiving() {
     {
       title: "Waiting",
       key: "waiting",
-      note: "In transit from Port Klang",
+      note: "(Dispatched from Port Klang)",
       icon: Clock3,
       items: waiting
     },
@@ -111,15 +161,32 @@ export default function Station3Receiving() {
   ];
 
   return (
-    <section className="dispatch-queue">
+    <section id="station3-receiving-board" className="dispatch-queue station3-compact">
 
-      <header className="queue-heading">
+      <header className="queue-heading station3-new-heading">
         <div>
           <span className="queue-eyebrow">
             SENDAYAN - STATION 3
           </span>
           <h2>Receiving operations</h2>
-          <p>Automatic RFID receiving</p>
+        </div>
+
+        <div className="station3-top-tools">
+          <div className="station3-clock-box">
+            <strong>{malaysiaTime}</strong>
+            <span>Malaysia time</span>
+          </div>
+
+          <button
+            type="button"
+            className="station3-display-btn"
+            onClick={toggleDisplayMode}
+          >
+            {displayMode
+              ? <Minimize2 size={17} />
+              : <Maximize2 size={17} />}
+            {displayMode ? "Exit display mode" : "Display mode"}
+          </button>
         </div>
       </header>
 
@@ -139,15 +206,15 @@ export default function Station3Receiving() {
         </div>
       </div>
 
-      <p className="hint" role="status">
+      <div className="station3-health-warning" role="status">
         {loading
           ? "Connecting to backend..."
           : error
           ? "Connection unavailable - data may be outdated"
-          : status?.receivingEnabled
-          ? "Automatic receiving enabled"
-          : "Automatic receiving disabled"}
-      </p>
+          : !status?.receivingEnabled
+          ? "Automatic receiving disabled"
+          : null}
+      </div>
 
       {error && (
         <p role="alert" style={{ color: "#dc2626" }}>
@@ -202,39 +269,35 @@ export default function Station3Receiving() {
 
               {items.map(roll => (
                 <article
-                  className="queue-ticket"
+                  className="queue-ticket station3-ticket"
                   key={`${roll.shipment_id}-${roll.roll_id}`}
                 >
                   <div className="queue-ticket-top">
                     <strong className="queue-full-id">
                       {roll.roll_code}
                     </strong>
-
                     <span className="queue-model">
                       {roll.model_code}
                     </span>
                   </div>
 
                   <div className="queue-ticket-details">
-                    <span>{roll.length_m} m</span>
+                    <span>{Number(roll.length_m)} m</span>
                     <span>Lot: {roll.lot_no || "-"}</span>
                   </div>
 
                   <div className="queue-ticket-meta">
                     <span>DOB: {roll.date_of_birth || "-"}</span>
-                    <span>Vehicle: {roll.vehicle_no || "-"}</span>
-                  </div>
-
-                  <div className="queue-ticket-meta">
-                    <span>EPC: {roll.epc || "-"}</span>
-                  </div>
-
-                  <div className="queue-ticket-meta">
                     <span>
                       {key === "waiting"
                         ? `Dispatched: ${formatTime(roll.dispatched_at)}`
                         : `Received: ${formatTime(roll.received_at)}`}
                     </span>
+                  </div>
+
+                  <div className="queue-ticket-meta station3-extra">
+                    <span>EPC: {roll.epc || "-"}</span>
+                    <span>Vehicle: {roll.vehicle_no || "-"}</span>
                   </div>
                 </article>
               ))}

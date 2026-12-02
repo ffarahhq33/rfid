@@ -7,7 +7,7 @@ const API_BASE = (
   import.meta.env.VITE_API_BASE_URL || ""
 ).replace(/\/$/, "");
 
-const RSSI_MIN = -70;
+
 
 function localTime(value) {
   if (!value) return "—";
@@ -24,6 +24,7 @@ export default function Station2Live() {
   const [tags, setTags] = useState([]);
   const [acceptedRolls, setAcceptedRolls] = useState([]);
   const [health, setHealth] = useState(null);
+  const [dispatchConfig, setDispatchConfig] = useState(null);
   const [apiOnline, setApiOnline] = useState(false);
   const [error, setError] = useState("");
   const [now, setNow] = useState(Date.now());
@@ -64,6 +65,11 @@ export default function Station2Live() {
         setTags(Array.isArray(detections.tags) ? detections.tags : []);
         setAcceptedRolls(Array.isArray(scans.rolls) ? scans.rolls : []);
         setHealth(reader);
+        setDispatchConfig({
+          dispatchEnabled: detections.dispatchEnabled,
+          autoDispatchEnabled: detections.autoDispatchEnabled,
+          rssiMin: detections.rssiMin
+        });
         setApiOnline(true);
         setError("");
       } catch (err) {
@@ -98,16 +104,32 @@ export default function Station2Live() {
     ? "ACTIVE" : "IDLE";
 
   const online = apiOnline && health?.status === "ONLINE";
+  const RSSI_MIN =
+    apiOnline && Number.isFinite(dispatchConfig?.rssiMin)
+      ? dispatchConfig.rssiMin
+      : null;
+
+  const dispatchKnown =
+    apiOnline &&
+    typeof dispatchConfig?.dispatchEnabled === "boolean" &&
+    typeof dispatchConfig?.autoDispatchEnabled === "boolean";
+
+  const autoDispatchEnabled =
+    dispatchKnown &&
+    dispatchConfig.dispatchEnabled &&
+    dispatchConfig.autoDispatchEnabled;
+
   const unknown = tags.filter(t => t.status === "UNKNOWN").length;
   const weak = tags.filter(
-    t => typeof t.rssi === "number" && t.rssi < RSSI_MIN
+    t => RSSI_MIN !== null &&
+      typeof t.rssi === "number" && t.rssi < RSSI_MIN
   ).length;
 
   const metrics = [
     ["Detected", tags.length],
     ["Accepted", acceptedRolls.length],
     ["Unknown", unknown],
-    ["Weak signal", weak]
+    ["Weak signal", RSSI_MIN === null ? "—" : weak]
   ];
 
   return (
@@ -146,9 +168,17 @@ export default function Station2Live() {
           <span>RSSI: {typeof latest?.rssi === "number"
             ? `${latest.rssi} dBm`
             : "No signal"}</span>
-          <span>Threshold: {RSSI_MIN} dBm</span>
+          <span>Threshold: {
+            RSSI_MIN === null ? "Unknown" : `${RSSI_MIN} dBm`
+          }</span>
         </div>
-        <span className="s2-locked">Dispatch locked</span>
+        <span className={`s2-locked ${autoDispatchEnabled ? "enabled" : ""}`}>
+          {!dispatchKnown
+            ? "Dispatch status unknown"
+            : autoDispatchEnabled
+              ? "Auto dispatch enabled"
+              : "Auto dispatch disabled"}
+        </span>
       </div>
 
       <div className="s2-table-heading">

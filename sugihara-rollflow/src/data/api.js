@@ -41,7 +41,7 @@ export async function loadStation0LatestScan() {
   if (!scan || typeof scan.epc !== 'string' || !scan.epc.trim()) return null;
   return {
     epc: scan.epc.trim().toUpperCase(),
-    at: scan.scanned_at ?? scan.received_at ?? scan.timestamp ?? scan.at ?? null,
+    at: scan.scannedAt ?? scan.scanned_at ?? scan.received_at ?? scan.timestamp ?? scan.at ?? null,
     rssi: scan.rssi ?? null,
   };
 }

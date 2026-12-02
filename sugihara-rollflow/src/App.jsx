@@ -463,10 +463,17 @@ export default function App() {
               </div>
 
               {page === 0 && (
-                <button onClick={() => navigate(1)}>
-                  <ScanLine size={17} />
-                  Register roll
-                </button>
+                <div style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  flexWrap: "wrap"
+                }}>
+                  <button onClick={() => navigate(1)}>
+                    <ScanLine size={17} />
+                    Register roll
+                  </button>
+                </div>
               )}
             </div>
 

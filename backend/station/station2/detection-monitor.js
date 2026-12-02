@@ -2,6 +2,9 @@ const crypto = require("crypto");
 
 function attachDetectionMonitor(router) {
   const detections = new Map();
+  require("../../trial-reset").onReset(
+    () => detections.clear()
+  );
 
   function authorized(req) {
     const expected = process.env.RFID_INGEST_TOKEN || "";
@@ -79,6 +82,13 @@ function attachDetectionMonitor(router) {
         t => t.status === "UNKNOWN"
       ).length,
       tags,
+      dispatchEnabled:
+        process.env.STATION2_DISPATCH_ENABLED === "true",
+      autoDispatchEnabled:
+        process.env.STATION2_AUTO_DISPATCH_ENABLED === "true",
+      rssiMin: Number(
+        process.env.STATION2_AUTO_RSSI_MIN ?? -50
+      ),
       source: "MEMORY"
     });
   });

@@ -21,6 +21,9 @@ const router = express.Router();
 // SHARED TEMPORARY SCAN STORAGE
 // ========================================
 const scannedBatch = new Map();
+require("../../trial-reset").onReset(
+  () => scannedBatch.clear()
+);
 
 // Register simulation and real reader endpoints
 attachStation2Operations(router, pool);
