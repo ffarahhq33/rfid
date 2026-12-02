@@ -63,8 +63,8 @@ async function receiveRoll(pool, { epc }) {
 
     // Prevent duplicate receiving.
     if (
-      roll.status === "SDY_RECEIVED" &&
-      Number(roll.current_station) === 3
+      (roll.status === "SDY_RECEIVED" && Number(roll.current_station) === 3) ||
+      (roll.status === "At SDY Storage" && Number(roll.current_station) === 4)
     ) {
       await client.query("COMMIT");
 

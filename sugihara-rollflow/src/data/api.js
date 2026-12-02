@@ -103,3 +103,22 @@ export async function loadStation1Inventory() {
     registeredAt: roll.registered_at,
   }));
 }
+
+export async function loadStation4Inventory() {
+  const response = await fetch("/api/station4/inventory", { cache: "no-store" });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result?.success || !Array.isArray(result.rolls)) {
+    throw new Error(result?.message || `SDY storage request failed: HTTP ${response.status}`);
+  }
+  return result.rolls.map((roll) => ({
+    id: roll.roll_code || roll.roll_id,
+    epc: roll.epc,
+    model: roll.model_code,
+    lot: roll.lot_no || "—",
+    length: Number(roll.length_m),
+    location: "SDY Storage",
+    status: roll.status,
+    currentStation: roll.current_station,
+    registeredAt: roll.registered_at,
+  }));
+}

@@ -14,7 +14,7 @@ import {
   shake,
 } from "../components/UI";
 import TagReader, { useCurrentTag } from "../components/TagReader";
-import { saveRollChanges, saveNewRoll, loadStation0Registrations, loadStation1Inventory } from "../data/api";
+import { saveRollChanges, saveNewRoll, loadStation0Registrations, loadStation1Inventory, loadStation4Inventory } from "../data/api";
 export default function Stations({
   page,
   rolls,
@@ -98,6 +98,32 @@ export default function Stations({
     [r.id, r.epc, r.model, r.lot].join(" ").toLowerCase().includes(query.toLowerCase()) &&
     (model === "All models" || r.model === model),
   );
+
+  const [sdyInventory, setSdyInventory] = useState(null);
+  const [sdyInventoryError, setSdyInventoryError] = useState("");
+
+  useEffect(() => {
+    if (page !== 5 || tab !== "Inventory") return;
+    let active = true;
+    let timer;
+    async function refreshSdyInventory() {
+      try {
+        const inventory = await loadStation4Inventory();
+        if (!active) return;
+        setSdyInventory(inventory);
+        setSdyInventoryError("");
+      } catch (error) {
+        if (active) setSdyInventoryError(error.message);
+      } finally {
+        if (active) timer = setTimeout(refreshSdyInventory, 3000);
+      }
+    }
+    refreshSdyInventory();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [page, tab]);
 
   const filteredHistory = historyRolls.filter((r) =>
     [r.id, r.epc, r.model, r.lot]
@@ -483,9 +509,7 @@ export default function Stations({
           <>
             <div className="kanban">
               {["D27A", "D38L", "P15B", "D42N"].map((m) => {
-                const count = rolls.filter(
-                  (r) => r.model === m && r.status === "Received",
-                ).length;
+                const count = sdyInventory?.filter((r) => r.model === m).length ?? 0;
                 return (
                   <Card
                     key={m}
@@ -506,13 +530,7 @@ export default function Stations({
                       />
                     </div>
                     <p className="subtle">
-                      Minimum {threshold} rolls ·{" "}
-                      {
-                        rolls.filter(
-                          (r) => r.model === m && r.status === "In Transit",
-                        ).length
-                      }{" "}
-                      incoming
+                      Minimum {threshold} rolls
                     </p>
                   </Card>
                 );
@@ -520,11 +538,20 @@ export default function Stations({
             </div>
             <Card title="SDY inventory">
               {controls}
-              <Table
-                rolls={filtered.filter((r) => r.status === "Received")}
-                onSelect={select}
-                pulse={pulse}
-              />
+              {sdyInventoryError ? (
+                <p className="hint" role="alert">{sdyInventoryError}</p>
+              ) : sdyInventory === null ? (
+                <p className="hint">Loading SDY storage…</p>
+              ) : (
+                <Table
+                  rolls={sdyInventory.filter((r) =>
+                    [r.id, r.epc, r.model, r.lot].join(" ").toLowerCase().includes(query.toLowerCase()) &&
+                    (model === "All models" || r.model === model)
+                  )}
+                  onSelect={select}
+                  pulse={pulse}
+                />
+              )}
             </Card>
           </>
         ) : (
