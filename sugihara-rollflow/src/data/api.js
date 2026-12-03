@@ -116,9 +116,13 @@ export async function loadStation4Inventory() {
     model: roll.model_code,
     lot: roll.lot_no || "—",
     length: Number(roll.length_m),
-    location: "SDY Storage",
-    status: roll.status,
+    location: roll.storage_location || "Unassigned",
+    status: roll.status === "SDY_STORED"
+      ? "Available"
+      : roll.status,
+    databaseStatus: roll.status,
     currentStation: roll.current_station,
     registeredAt: roll.registered_at,
+    updatedAt: roll.updated_at,
   }));
 }
