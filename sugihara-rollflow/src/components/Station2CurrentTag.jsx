@@ -232,15 +232,13 @@ export default function Station2CurrentTag() {
       <div className="tag-reader-foot s2-current-footer">
         <span className="subtle">
           {!latest
-            ? "Waiting for RFID reader scan"
+            ? ""
             : fresh
               ? `Received ${formatTime(latest.lastSeen)}`
               : `Previous detection: ${formatTime(latest.lastSeen)}`}
         </span>
 
-        <span className="subtle">
-          Station 2 · Automatic detection
-        </span>
+
       </div>
 
       {error && (

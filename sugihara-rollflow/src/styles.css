@@ -5204,3 +5204,576 @@ body:has(.queue-display-mode) {
   background: #f3e8ff !important;
   color: #7c3aed !important;
 }
+
+
+/* ==========================================
+   ROLLFLOW STATION 2 - TV VIEWPORT LAYOUT
+   Applies only when Display mode is enabled
+   ========================================== */
+
+body:has(.dispatch-queue.queue-display-mode) {
+  overflow: hidden !important;
+}
+
+.dispatch-queue.queue-display-mode {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999;
+  box-sizing: border-box !important;
+
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+
+  max-width: none !important;
+  max-height: none !important;
+  min-height: 0 !important;
+
+  margin: 0 !important;
+  padding: clamp(12px, 1.4vw, 28px) !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+  gap: clamp(8px, 1.2vh, 16px) !important;
+
+  overflow: hidden !important;
+  background: #f8fafc !important;
+}
+
+/* Compact display heading */
+
+.dispatch-queue.queue-display-mode .queue-heading {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-heading h2 {
+  font-size: clamp(24px, 3.5vh, 46px) !important;
+  line-height: 1.15 !important;
+  margin: 4px 0 !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-heading p {
+  margin: 4px 0 0 !important;
+  font-size: clamp(11px, 1.5vh, 18px) !important;
+}
+
+/* Compact current RFID tag */
+
+.dispatch-queue.queue-display-mode .s2-current-tag {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: clamp(8px, 1.2vh, 18px) 18px !important;
+}
+
+.dispatch-queue.queue-display-mode .s2-current-header {
+  margin: 0 !important;
+}
+
+.dispatch-queue.queue-display-mode .s2-tag-number {
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 4px 0 !important;
+  padding: 8px 0 !important;
+
+  font-size: clamp(17px, 2.7vh, 36px) !important;
+  line-height: 1.3 !important;
+}
+
+.dispatch-queue.queue-display-mode .tag-placeholder {
+  font-size: clamp(16px, 2.4vh, 28px) !important;
+}
+
+.dispatch-queue.queue-display-mode .s2-current-info-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px !important;
+  margin: 4px 0 !important;
+}
+
+.dispatch-queue.queue-display-mode .s2-current-info-grid > div {
+  padding: 6px 10px !important;
+}
+
+.dispatch-queue.queue-display-mode .s2-current-info-grid small {
+  margin-bottom: 2px !important;
+}
+
+.dispatch-queue.queue-display-mode .s2-current-footer {
+  margin: 4px 0 0 !important;
+  padding: 0 !important;
+}
+
+.dispatch-queue.queue-display-mode .s2-current-error {
+  margin: 4px 0 !important;
+}
+
+/* Use the remaining available screen height */
+
+.dispatch-queue.queue-display-mode .queue-board {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0 !important;
+
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-columns {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+
+  flex: 1 1 0 !important;
+  align-items: stretch !important;
+
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 12px !important;
+
+  overflow: hidden !important;
+}
+
+/* Equal-height waiting and dispatched panels */
+
+.dispatch-queue.queue-display-mode .queue-column {
+  display: flex !important;
+  flex-direction: column !important;
+
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-column > header {
+  flex: 0 0 auto !important;
+  padding: 8px 12px !important;
+  margin: 0 !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-column h3 {
+  font-size: clamp(16px, 2.3vh, 28px) !important;
+}
+
+/* Keep roll lists inside the TV viewport */
+
+.dispatch-queue.queue-display-mode .queue-rolls {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0 !important;
+
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+
+  gap: 6px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+
+  overscroll-behavior: contain;
+}
+
+/* Responsive roll cards */
+
+.dispatch-queue.queue-display-mode .queue-column .queue-ticket {
+  flex: 0 0 auto !important;
+
+  min-height: 0 !important;
+  height: auto !important;
+
+  padding: clamp(7px, 1.1vh, 14px) 12px !important;
+  margin: 0 !important;
+
+  line-height: 1.2 !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-ticket strong,
+.dispatch-queue.queue-display-mode .queue-ticket .mono {
+  font-size: clamp(14px, 2.1vh, 26px) !important;
+  line-height: 1.2 !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-ticket span,
+.dispatch-queue.queue-display-mode .queue-ticket p,
+.dispatch-queue.queue-display-mode .queue-ticket small,
+.dispatch-queue.queue-display-mode .queue-ticket time {
+  font-size: clamp(11px, 1.6vh, 20px) !important;
+  line-height: 1.3 !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-empty {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-summary,
+.dispatch-queue.queue-display-mode .queue-workflow-heading,
+.dispatch-queue.queue-display-mode .queue-footer {
+  display: none !important;
+}
+
+
+/* Station 2 - Actual browser fullscreen */
+
+.dispatch-queue.queue-display-mode:fullscreen {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  background: #f8fafc !important;
+}
+
+.dispatch-queue.queue-display-mode::backdrop {
+  background: #f8fafc;
+}
+
+.dispatch-queue.queue-display-mode .queue-rolls {
+  scrollbar-width: none;
+  scroll-behavior: auto !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-rolls::-webkit-scrollbar {
+  display: none;
+}
+
+
+/* ==========================================
+   STATION 2 - BALANCED BOX ALIGNMENT
+   ========================================== */
+
+/* Consistent outer spacing */
+
+.dispatch-queue {
+  box-sizing: border-box !important;
+  padding: 16px !important;
+  gap: 12px !important;
+}
+
+/* Align the heading */
+
+.dispatch-queue > .queue-heading {
+  margin: 0 !important;
+  padding: 0 0 6px !important;
+}
+
+/* Align Current Tag with both workflow panels */
+
+.dispatch-queue > .s2-current-tag {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  min-height: 0 !important;
+}
+
+/* Remove redundant space from tag footer */
+
+.dispatch-queue .s2-current-footer {
+  margin: 0 !important;
+  min-height: 0 !important;
+}
+
+.dispatch-queue .s2-current-footer:not(:has(span:not(:empty))) {
+  display: none !important;
+}
+
+/* Align Waiting and Dispatched */
+
+.dispatch-queue > .queue-columns {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 12px !important;
+  align-items: stretch !important;
+}
+
+/* Center empty panel content */
+
+.dispatch-queue .queue-column {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0;
+}
+
+.dispatch-queue .queue-rolls {
+  flex: 1 1 auto;
+}
+
+.dispatch-queue .queue-empty {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* ==========================================
+   TV MODE - FILL AVAILABLE CARD SPACE
+   ========================================== */
+
+.dispatch-queue.queue-display-mode {
+  padding: clamp(12px, 1.4vw, 28px) !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-rolls {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+}
+
+/* Expand cards when four or fewer rolls are shown */
+
+.dispatch-queue.queue-display-mode
+.queue-rolls:not(:has(.queue-ticket:nth-of-type(5)))
+> .queue-ticket {
+  flex: 1 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 5px !important;
+}
+
+/* Maintain compact cards for larger queues */
+
+.dispatch-queue.queue-display-mode
+.queue-rolls:has(.queue-ticket:nth-of-type(5))
+> .queue-ticket {
+  flex: 0 0 auto !important;
+}
+
+
+
+/* ==========================================
+   STATION 3 - BALANCED NORMAL LAYOUT
+   ========================================== */
+
+#station3-receiving-board {
+  box-sizing: border-box !important;
+  padding: 16px !important;
+  gap: 12px !important;
+}
+
+#station3-receiving-board > .queue-heading {
+  padding: 0 0 6px !important;
+  margin: 0 !important;
+}
+
+#station3-receiving-board > .queue-columns {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 12px !important;
+  align-items: stretch !important;
+}
+
+#station3-receiving-board .queue-column {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+}
+
+#station3-receiving-board .queue-empty {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+
+/* ==========================================
+   STATION 3 - FACTORY TV FULLSCREEN
+   ========================================== */
+
+#station3-receiving-board:fullscreen {
+  box-sizing: border-box !important;
+
+  width: 100% !important;
+  height: 100% !important;
+
+  min-height: 0 !important;
+  max-height: none !important;
+  max-width: none !important;
+
+  margin: 0 !important;
+  padding: clamp(12px, 1.4vw, 28px) !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+
+  background: #f8fafc !important;
+  overflow: hidden !important;
+}
+
+#station3-receiving-board::backdrop {
+  background: #f8fafc;
+}
+
+/* Header */
+
+#station3-receiving-board:fullscreen > .queue-heading {
+  flex: 0 0 auto !important;
+  padding: 0 0 6px !important;
+  margin: 0 !important;
+}
+
+#station3-receiving-board:fullscreen .queue-heading h2 {
+  font-size: clamp(24px, 3.5vh, 46px) !important;
+  line-height: 1.15 !important;
+}
+
+#station3-receiving-board:fullscreen .station3-clock-box strong {
+  font-size: clamp(24px, 3.5vh, 42px) !important;
+}
+
+/* Keep important operational warnings visible */
+
+#station3-receiving-board:fullscreen > [role="alert"],
+#station3-receiving-board:fullscreen > [role="status"] {
+  flex: 0 0 auto !important;
+  max-height: 18vh;
+  overflow-y: auto;
+  margin: 0 !important;
+}
+
+#station3-receiving-board:fullscreen
+.station3-health-warning {
+  padding: 6px 10px !important;
+}
+
+/* Fill remaining screen height */
+
+#station3-receiving-board:fullscreen > .queue-columns {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+
+  flex: 1 1 0 !important;
+
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+
+  overflow: hidden !important;
+}
+
+/* Equal-height workflow panels */
+
+#station3-receiving-board:fullscreen .queue-column {
+  display: flex !important;
+  flex-direction: column !important;
+
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+#station3-receiving-board:fullscreen .queue-column > header {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding: 10px 14px !important;
+}
+
+#station3-receiving-board:fullscreen .queue-column h3 {
+  font-size: clamp(16px, 2.5vh, 30px) !important;
+}
+
+/* Independent scrollable lists */
+
+#station3-receiving-board:fullscreen .queue-rolls {
+  display: flex !important;
+  flex-direction: column !important;
+
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+
+  gap: 8px !important;
+  padding: 8px !important;
+
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+
+  scroll-behavior: auto !important;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+
+#station3-receiving-board:fullscreen
+.queue-rolls::-webkit-scrollbar {
+  display: none;
+}
+
+/* Responsive roll cards */
+
+#station3-receiving-board:fullscreen
+.queue-column .queue-ticket {
+  flex: 0 0 auto !important;
+
+  min-height: 0 !important;
+  height: auto !important;
+
+  padding: clamp(8px, 1.2vh, 16px) 14px !important;
+  margin: 0 !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 4px !important;
+}
+
+#station3-receiving-board:fullscreen
+.queue-ticket strong {
+  font-size: clamp(15px, 2.2vh, 28px) !important;
+}
+
+#station3-receiving-board:fullscreen
+.queue-ticket span {
+  font-size: clamp(12px, 1.7vh, 21px) !important;
+  line-height: 1.3 !important;
+}
+
+#station3-receiving-board:fullscreen
+.station3-extra span {
+  font-size: clamp(10px, 1.4vh, 17px) !important;
+  overflow-wrap: anywhere;
+}
+
+/* Expand cards when four or fewer rolls are present */
+
+#station3-receiving-board:fullscreen
+.queue-rolls:not(:has(.queue-ticket:nth-of-type(5)))
+> .queue-ticket {
+  flex: 1 0 auto !important;
+}
+
+/* Hide redundant sections only */
+
+#station3-receiving-board:fullscreen .queue-summary,
+#station3-receiving-board:fullscreen .queue-workflow-heading,
+#station3-receiving-board:fullscreen .queue-footer {
+  display: none !important;
+}

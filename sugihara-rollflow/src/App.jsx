@@ -522,7 +522,7 @@ export default function App() {
                   />
                 )}
 
-                
+
 
                 <Stations
                   key={page}
@@ -659,6 +659,56 @@ function DispatchQueue({
   const [displayMode, setDisplayMode] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const displayButton = useRef(null);
+  const displayBoard = useRef(null);
+
+  async function toggleDisplayMode() {
+    if (displayMode) {
+      if (
+        document.fullscreenElement === displayBoard.current
+      ) {
+        await document.exitFullscreen().catch(() => {});
+      }
+
+      setDisplayMode(false);
+      return;
+    }
+
+    setDisplayMode(true);
+
+    try {
+      if (
+        !document.fullscreenElement &&
+        displayBoard.current?.requestFullscreen
+      ) {
+        await displayBoard.current.requestFullscreen();
+      }
+    } catch (error) {
+      console.warn(
+        "Fullscreen unavailable. Using display overlay.",
+        error
+      );
+    }
+  }
+
+  useEffect(() => {
+    function syncFullscreen() {
+      setDisplayMode(
+        document.fullscreenElement === displayBoard.current
+      );
+    }
+
+    document.addEventListener(
+      "fullscreenchange",
+      syncFullscreen
+    );
+
+    return () => {
+      document.removeEventListener(
+        "fullscreenchange",
+        syncFullscreen
+      );
+    };
+  }, []);
 
   const selected = new Set(selectedIds);
 
@@ -697,6 +747,12 @@ function DispatchQueue({
 
     const handleKey = (event) => {
       if (event.key === "Escape") {
+        if (
+          document.fullscreenElement === displayBoard.current
+        ) {
+          document.exitFullscreen().catch(() => {});
+        }
+
         setDisplayMode(false);
       }
 
@@ -713,6 +769,75 @@ function DispatchQueue({
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", handleKey);
       displayButton.current?.focus();
+    };
+  }, [displayMode]);
+
+  // Factory TV: automatically scroll overflowing roll lists.
+  useEffect(() => {
+    if (!displayMode) return;
+
+    const states = new Map();
+
+    const timer = setInterval(() => {
+      const lists =
+        displayBoard.current?.querySelectorAll(".queue-rolls");
+
+      if (!lists) return;
+
+      lists.forEach((list) => {
+        const max = Math.max(
+          0,
+          list.scrollHeight - list.clientHeight
+        );
+
+        if (max <= 2) {
+          list.scrollTop = 0;
+          states.delete(list);
+          return;
+        }
+
+        let state = states.get(list);
+
+        if (!state) {
+          state = {
+            pauseUntil: Date.now() + 5000,
+            atBottom: false
+          };
+
+          states.set(list, state);
+        }
+
+        if (Date.now() < state.pauseUntil) return;
+
+        if (state.atBottom) {
+          list.scrollTop = 0;
+          state.atBottom = false;
+          state.pauseUntil = Date.now() + 5000;
+          return;
+        }
+
+        list.scrollTop = Math.min(
+          max,
+          list.scrollTop + 1
+        );
+
+        if (list.scrollTop >= max - 1) {
+          state.atBottom = true;
+          state.pauseUntil = Date.now() + 5000;
+        }
+      });
+    }, 40);
+
+    return () => {
+      clearInterval(timer);
+
+      displayBoard.current
+        ?.querySelectorAll(".queue-rolls")
+        .forEach(list => {
+          list.scrollTop = 0;
+        });
+
+      states.clear();
     };
   }, [displayMode]);
 
@@ -739,6 +864,7 @@ function DispatchQueue({
 
   return (
     <section
+      ref={displayBoard}
       className={`dispatch-queue ${
         displayMode ? "queue-display-mode" : ""
       }`}
@@ -753,7 +879,7 @@ function DispatchQueue({
           </span>
 
           <h2>Dispatch operations</h2>
-          <p>Live RFID tracking · Eligible rolls move automatically to Dispatched when enabled.</p>
+
         </div>
 
         <div className="queue-heading-actions">
@@ -771,7 +897,7 @@ function DispatchQueue({
           <button
             ref={displayButton}
             className="secondary"
-            onClick={() => setDisplayMode(!displayMode)}
+            onClick={toggleDisplayMode}
             aria-pressed={displayMode}
           >
             {displayMode ? (
@@ -891,11 +1017,7 @@ function DispatchQueue({
                         : "No rolls in transit"}
                   </strong>
 
-                  <span>
-                    {key === "loading"
-                      ? "Call a waiting roll for loading."
-                      : "Rolls appear here as their status changes."}
-                  </span>
+
                 </div>
               )}
             </div>
