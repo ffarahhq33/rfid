@@ -68,6 +68,15 @@ ROLLFLOW_USERS_JSON='{"Sugidigital":{"hash":"PASTE_MANAGEMENT_HASH","role":"full
 
 The operator role has Station 0 and Station 1 access. The full role has access to all stations. Restart the backend after changing accounts. Sessions are cleared when the service restarts.
 
+### Live sign-in
+
+Open [RollFlow](https://rfid-roll.sugidigital.org) and use the password supplied for your account.
+
+| Account | Username | Access |
+| --- | --- | --- |
+| Management | `Sugidigital` | All stations |
+| Operator | `Sugioperator` | Station 0 Registration and Station 1 PK Storage |
+
 ### 3. Start the live app and verify it
 
 Apply the checked-in `backend/migrations/device-fault-events.sql` migration to the AI PC's existing RollFlow PostgreSQL database using your normal migration procedure before starting the device fault monitor.
