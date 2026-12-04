@@ -44,6 +44,13 @@ const station3Routes = require("./station/station3/routes");
 app.use("/api/station3", station3Routes);
 app.use("/api/station4", require("./station/station4/routes"));
 
+// Station 5: read-only RFID tag return dashboard.
+app.use(
+  "/api/station5",
+  require("./station/station5/dashboard-routes")(pool)
+);
+
+
 
 // ========================================
 // MAIN BACKEND STATUS

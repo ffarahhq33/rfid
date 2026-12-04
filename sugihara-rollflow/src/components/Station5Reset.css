@@ -1,0 +1,409 @@
+/* SUGIHARA RollFlow - Station 5 */
+
+.s5-board,
+.s5-board * {
+  box-sizing: border-box;
+}
+
+.s5-board {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+  padding: 16px;
+  color: #19344f;
+}
+
+.s5-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.s5-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #64748b;
+}
+
+.s5-heading h2 {
+  font-size: 26px;
+  line-height: 1.2;
+  margin: 5px 0 0;
+  color: #19344f;
+}
+
+.s5-heading-tools {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.s5-clock {
+  text-align: center;
+}
+
+.s5-clock strong {
+  display: block;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+
+.s5-clock small {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.s5-display-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.s5-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.s5-metric {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #dce4ee;
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+
+.s5-metric span {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.s5-metric strong {
+  font-size: 34px;
+  line-height: 1.1;
+}
+
+.s5-current-tag {
+  background: #e5edf8;
+  border: 1px dashed #aabed4;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.s5-current-tag > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.s5-current-tag h3 {
+  font-size: 16px;
+  margin: 0;
+}
+
+.s5-reader-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  background: #f1f5f9;
+  border-radius: 20px;
+  padding: 6px 12px;
+}
+
+.s5-tag-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px 10px;
+  text-align: center;
+  color: #526b86;
+}
+
+.s5-tag-message strong {
+  font-size: 22px;
+}
+
+.s5-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+.s5-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 340px;
+  border: 1px solid;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.s5-pending {
+  background: #fff1d6;
+  border-color: #f3d493;
+  color: #854d0e;
+}
+
+.s5-reset {
+  background: #ddf4e5;
+  border-color: #a6dfbb;
+  color: #166534;
+}
+
+.s5-column > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+}
+
+.s5-column h3 {
+  font-size: 18px;
+  margin: 0;
+}
+
+.s5-count {
+  margin-left: auto;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #ffffffa6;
+  font-size: 18px;
+}
+
+.s5-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 8px;
+  padding: 10px;
+}
+
+.s5-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  gap: 12px;
+  min-height: 100px;
+  text-align: center;
+  padding: 14px;
+}
+
+.s5-empty strong {
+  font-size: 14px;
+}
+
+/* Factory TV fullscreen */
+
+#station5-reset-board:fullscreen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  min-height: 0;
+  margin: 0;
+  padding: clamp(12px, 1.4vw, 28px);
+  background: #f8fafc;
+  overflow: hidden;
+}
+
+#station5-reset-board:fullscreen .s5-heading h2 {
+  font-size: clamp(24px, 3.5vh, 46px);
+}
+
+#station5-reset-board:fullscreen .s5-clock strong {
+  font-size: clamp(24px, 3.5vh, 42px);
+}
+
+#station5-reset-board:fullscreen .s5-metric strong {
+  font-size: clamp(28px, 4vh, 48px);
+}
+
+#station5-reset-board:fullscreen .s5-tag-message {
+  padding: 10px;
+}
+
+#station5-reset-board:fullscreen .s5-columns {
+  flex: 1 1 0;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+#station5-reset-board:fullscreen .s5-column {
+  min-height: 0;
+  height: 100%;
+}
+
+#station5-reset-board:fullscreen .s5-list {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+#station5-reset-board:fullscreen .s5-column h3 {
+  font-size: clamp(18px, 2.5vh, 30px);
+}
+
+#station5-reset-board:fullscreen .s5-empty strong {
+  font-size: clamp(14px, 2vh, 24px);
+}
+
+@media (max-width: 650px) {
+  .s5-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .s5-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .s5-heading-tools {
+    gap: 10px;
+  }
+
+  #station5-reset-board:fullscreen {
+    overflow-y: auto;
+  }
+
+  #station5-reset-board:fullscreen .s5-columns {
+    flex: none;
+    grid-template-rows: auto;
+  }
+
+  #station5-reset-board:fullscreen .s5-column {
+    min-height: 200px;
+  }
+}
+
+
+/* Station 5 - Live RFID inventory cards */
+
+.s5-warning {
+  background: #fff7ed;
+  color: #b45309;
+  border: 1px solid #fed7aa;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.s5-ticket {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 5px;
+
+  background: #ffffff;
+  border: 1px solid #dce4ee;
+  border-radius: 8px;
+
+  padding: 12px 14px;
+  min-width: 0;
+  color: #19344f;
+}
+
+.s5-pending .s5-ticket {
+  border-left: 4px solid #e7b34e;
+}
+
+.s5-reset .s5-ticket {
+  border-left: 4px solid #47b779;
+}
+
+.s5-ticket-top,
+.s5-ticket-details,
+.s5-ticket-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.s5-ticket-top strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.s5-ticket-top span {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.s5-ticket-details {
+  font-size: 12px;
+}
+
+.s5-ticket-epc {
+  font-size: 11px;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+.s5-ticket-meta {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.s5-pending .s5-ticket-meta span:first-child {
+  color: #854d0e;
+  font-weight: 600;
+}
+
+.s5-reset .s5-ticket-meta span:first-child {
+  color: #166534;
+  font-weight: 600;
+}
+
+/* Factory TV live cards */
+
+#station5-reset-board:fullscreen .s5-ticket {
+  padding: clamp(8px, 1.2vh, 16px) 14px;
+}
+
+#station5-reset-board:fullscreen .s5-ticket-top strong {
+  font-size: clamp(15px, 2.2vh, 28px);
+}
+
+#station5-reset-board:fullscreen .s5-ticket-details,
+#station5-reset-board:fullscreen .s5-ticket-top span {
+  font-size: clamp(12px, 1.7vh, 21px);
+}
+
+#station5-reset-board:fullscreen .s5-ticket-epc,
+#station5-reset-board:fullscreen .s5-ticket-meta {
+  font-size: clamp(11px, 1.5vh, 18px);
+}
+
+#station5-reset-board:fullscreen
+.s5-list:not(:has(.s5-ticket:nth-of-type(5)))
+> .s5-ticket {
+  flex: 1 0 auto;
+}

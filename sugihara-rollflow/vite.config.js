@@ -73,6 +73,12 @@ export default defineConfig(({ mode }) => {
           target: "http://127.0.0.1:3101",
           changeOrigin: true,
         },
+
+        // STATION 5 - READ-ONLY TAG RETURN DASHBOARD
+        "/api/station5/dashboard-readonly": {
+          target: "http://127.0.0.1:3101",
+          changeOrigin: true,
+        },
         "/api/station1": {
           target: "http://127.0.0.1:3101",
           changeOrigin: true,

@@ -1,3 +1,4 @@
+import Station5Reset from "../components/Station5Reset";
 import React, { useEffect, useRef, useState } from "react";
 import LiveReports from "../components/LiveReports";
 import SystemControlCentre from "./SystemControlCentre";
@@ -638,33 +639,11 @@ export default function Stations({
       </>
     );
 
-  if (page === 6)
-    return (
-      <>
-        {batch(
-          "Tag release",
-          "Only consumed rolls qualify. Permanent roll records and events are retained.",
-          "Release tags for reuse",
-          () =>
-            update(
-              selected,
-              { status: "Released", epc: "" },
-              "RFID tag released",
-            ),
-          ["Completed"],
-        )}
-        <Card
-          title="Eligible completed rolls"
-          subtitle="Software assignment release only · physical readers are disconnected"
-        >
-          <Table
-            rolls={rolls.filter((r) => r.status === "Completed")}
-            onSelect={select}
-            pulse={pulse}
-          />
-        </Card>
-      </>
-    );
+  // Station 5: dedicated RFID tag return dashboard.
+  if (page === 6) {
+    return <Station5Reset />;
+  }
+
   if (page === 7) {
     return <LiveReports />;
   }
