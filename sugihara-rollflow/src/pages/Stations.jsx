@@ -36,7 +36,6 @@ export default function Stations({
     [epc, setEpc] = useState(""),
     [selected, setSelected] = useState([]),
     [model, setModel] = useState("All models"),
-    [tab, setTab] = useState("Inventory"),
     [location, setLocation] = useState("SDY-B01"),
     [scanFx, setScanFx] = useState(null),
     [epcValue, setEpcValue] = useState(""),
@@ -141,31 +140,82 @@ export default function Stations({
   );
   for (const roll of filteredPkStorage) pkGroups.get(roll.model).push(roll);
 
+  // Station 4: live PostgreSQL inventory.
+
   const [sdyInventory, setSdyInventory] = useState(null);
-  const [sdyInventoryError, setSdyInventoryError] = useState("");
+
+  const [sdyInventoryError, setSdyInventoryError] =
+    useState("");
+
+  const [sdyInventoryLoading, setSdyInventoryLoading] =
+    useState(false);
+
+  const [sdyRefreshKey, setSdyRefreshKey] =
+    useState(0);
 
   useEffect(() => {
-    if (page !== 5 || tab !== "Inventory") return;
+    if (page !== 5) return;
+
     let active = true;
     let timer;
+
     async function refreshSdyInventory() {
+      if (!active) return;
+
+      setSdyInventoryLoading(true);
+
       try {
         const inventory = await loadStation4Inventory();
+
         if (!active) return;
+
         setSdyInventory(inventory);
         setSdyInventoryError("");
+
       } catch (error) {
-        if (active) setSdyInventoryError(error.message);
+        if (active) {
+          setSdyInventoryError(
+            error instanceof Error
+              ? error.message
+              : String(error)
+          );
+        }
+
       } finally {
-        if (active) timer = setTimeout(refreshSdyInventory, 3000);
+        if (active) {
+          setSdyInventoryLoading(false);
+
+          timer = setTimeout(
+            refreshSdyInventory,
+            3000
+          );
+        }
       }
     }
+
     refreshSdyInventory();
+
     return () => {
       active = false;
       clearTimeout(timer);
     };
-  }, [page, tab]);
+
+  }, [page, sdyRefreshKey]);
+
+  const sdyStorageRolls = sdyInventory || [];
+
+  const filteredSdyStorage = sdyStorageRolls.filter(
+    r =>
+      [r.id, r.epc, r.model, r.lot, r.location]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()) &&
+      (model === "All models" || r.model === model)
+  );
+
+  const sdyStorageModels = [...new Set(
+    sdyStorageRolls.map(r => r.model).filter(Boolean)
+  )].sort();
 
   const filteredHistory = historyRolls.filter((r) =>
     [r.id, r.epc, r.model, r.lot]
@@ -595,77 +645,111 @@ export default function Stations({
         </Card>
       </>
     );
+  // Station 4: automatic SDY storage inventory.
   if (page === 5)
     return (
       <>
-        <div className="tabs">
-          {["Inventory", "Issue to production", "Complete consumption"].map(
-            (t) => (
-              <button
-                key={t}
-                className={tab === t ? "active" : ""}
-                onClick={() => {
-                  setTab(t);
-                  setSelected([]);
-                }}
-              >
-                {t}
-              </button>
-            ),
-          )}
+        <div className="kpi-grid three">
+
+          <KPI
+            label="Available rolls"
+            value={
+              sdyInventoryError || sdyInventory === null
+                ? "—"
+                : sdyStorageRolls.length
+            }
+          />
+
+          <KPI
+            label="Models in stock"
+            value={
+              sdyInventoryError || sdyInventory === null
+                ? "—"
+                : sdyStorageModels.length
+            }
+          />
+
+          <KPI
+            label="Total available length"
+            value={
+              sdyInventoryError || sdyInventory === null
+                ? "—"
+                : sdyStorageRolls.reduce(
+                    (sum, r) => sum + r.length,
+                    0
+                  ).toLocaleString("en-MY", {
+                    maximumFractionDigits: 2
+                  }) + " m"
+            }
+          />
+
         </div>
-        {tab === "Inventory" ? (
-          <>
-            <Card title="SDY inventory">
-              {controls}
-              {sdyInventoryError ? (
-                <p className="hint" role="alert">{sdyInventoryError}</p>
-              ) : sdyInventory === null ? (
-                <p className="hint">Loading SDY storage…</p>
-              ) : inventoryCards}
-            </Card>
-            {inventoryDialog}
-          </>
-        ) : (
-          <>
-            {batch(
-              tab,
-              tab === "Issue to production"
-                ? "Release stock to production. This does not mark consumption complete."
-                : "Confirm that production has consumed these rolls.",
-              tab === "Issue to production"
-                ? "Confirm production issue"
-                : "Mark consumed",
-              () =>
-                update(
-                  selected,
-                  {
-                    status:
-                      tab === "Issue to production" ? "Issued" : "Completed",
-                    location: "SDY Production",
-                  },
-                  tab === "Issue to production"
-                    ? "Issued to production"
-                    : "Consumption completed",
-                ),
-              tab === "Issue to production" ? ["Received"] : ["Issued"],
-            )}
-            <Card title="Eligible rolls">
-              <Table
-                rolls={rolls.filter(
-                  (r) =>
-                    r.status ===
-                    (tab === "Issue to production" ? "Received" : "Issued"),
-                )}
-                onSelect={select}
-                pulse={pulse}
-              />
-            </Card>
-          </>
-        )}
+
+        <Card
+          title="SDY roll inventory"
+          subtitle="Live PostgreSQL inventory · Station 4"
+        >
+
+          <div className="filters">
+
+            <SearchBox
+              value={query}
+              onChange={setQuery}
+            />
+
+            <select
+              aria-label="Filter model"
+              value={model}
+              onChange={e => setModel(e.target.value)}
+            >
+              {[...new Set([
+                "All models",
+                ...sdyStorageModels,
+                ...(model === "All models" ? [] : [model])
+              ])].map(m => (
+                <option key={m}>{m}</option>
+              ))}
+            </select>
+
+            <span className="subtle">
+              {sdyInventoryError || sdyInventory === null
+                ? "—"
+                : `${filteredSdyStorage.length} matching rolls`}
+            </span>
+
+            <button
+              className="secondary"
+              type="button"
+              disabled={sdyInventoryLoading}
+              onClick={() => setSdyRefreshKey(k => k + 1)}
+            >
+              {sdyInventoryLoading ? "Loading..." : "Refresh"}
+            </button>
+
+          </div>
+
+          {sdyInventoryError ? (
+            <p className="hint" role="alert">
+              Cannot load SDY storage: {sdyInventoryError}
+            </p>
+          ) : sdyInventory === null ? (
+            <p className="hint">
+              Loading PostgreSQL inventory...
+            </p>
+          ) : (
+            inventoryCards
+          )}
+
+        </Card>
+        {inventoryDialog}
       </>
     );
-  if (page === 6) return <Station5Reset />;
+
+  // Station 5: dedicated RFID tag return dashboard.
+  if (page === 6) {
+    return <Station5Reset />;
+  }
+
   if (page === 7) {
     return <LiveReports />;
   }

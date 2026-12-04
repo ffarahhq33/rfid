@@ -70,6 +70,8 @@ The operator role has Station 0 and Station 1 access. The full role has access t
 
 ### 3. Start the live app and verify it
 
+Apply the checked-in `backend/migrations/device-fault-events.sql` migration to the AI PC's existing RollFlow PostgreSQL database using your normal migration procedure before starting the device fault monitor.
+
 Use the existing AI PC process manager or service to restart the main Express backend. For a foreground check from the repository root, the start command is:
 
 ```powershell

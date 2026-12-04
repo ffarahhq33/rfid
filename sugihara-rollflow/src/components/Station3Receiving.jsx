@@ -56,6 +56,79 @@ export default function Station3Receiving() {
     }
   }
 
+  // Factory TV: scroll overflowing receiving lists automatically.
+  useEffect(() => {
+    if (!displayMode) return;
+
+    const board = document.getElementById(
+      "station3-receiving-board"
+    );
+
+    if (!board) return;
+
+    const states = new Map();
+
+    const timer = setInterval(() => {
+      const lists = board.querySelectorAll(".queue-rolls");
+
+      lists.forEach(list => {
+        const max = Math.max(
+          0,
+          list.scrollHeight - list.clientHeight
+        );
+
+        if (max <= 2) {
+          list.scrollTop = 0;
+          states.delete(list);
+          return;
+        }
+
+        let state = states.get(list);
+
+        if (!state) {
+          state = {
+            pauseUntil: Date.now() + 5000,
+            atBottom: false
+          };
+
+          states.set(list, state);
+        }
+
+        if (Date.now() < state.pauseUntil) return;
+
+        if (state.atBottom) {
+          list.scrollTop = 0;
+          state.atBottom = false;
+          state.pauseUntil = Date.now() + 5000;
+          return;
+        }
+
+        list.scrollTop = Math.min(
+          max,
+          list.scrollTop + 1
+        );
+
+        if (list.scrollTop >= max - 1) {
+          state.atBottom = true;
+          state.pauseUntil = Date.now() + 5000;
+        }
+      });
+
+    }, 40);
+
+    return () => {
+      clearInterval(timer);
+
+      board.querySelectorAll(".queue-rolls")
+        .forEach(list => {
+          list.scrollTop = 0;
+        });
+
+      states.clear();
+    };
+
+  }, [displayMode]);
+
   const malaysiaTime = currentTime.toLocaleTimeString(
     "en-GB",
     {
@@ -185,7 +258,7 @@ export default function Station3Receiving() {
             {displayMode
               ? <Minimize2 size={17} />
               : <Maximize2 size={17} />}
-            {displayMode ? "Exit display mode" : "Display mode"}
+            {displayMode ? "Exit display" : "Display mode"}
           </button>
         </div>
       </header>
@@ -257,7 +330,7 @@ export default function Station3Receiving() {
 
               <div>
                 <h3>{title}</h3>
-                <p>{note}</p>
+
               </div>
 
               <span className="queue-count">

@@ -21,10 +21,10 @@ if (!fs.existsSync(path.join(frontend, "index.html"))) {
 app.use(express.json());
 installAuth(app, false);
 
-app.use(
-  "/api/device-health",
-  require("./device-health")
-);
+const deviceHealth = require("./device-health");
+const { startFaultMonitor } = require("./device-fault-monitor");
+
+app.use("/api/device-health", deviceHealth);
 
 const trialReset = require("./trial-reset");
 
@@ -49,7 +49,13 @@ app.use("/api/station2", station2Routes);
 const station3Routes = require("./station/station3/routes");
 app.use("/api/station3", station3Routes);
 app.use("/api/station4", require("./station/station4/routes"));
-app.use("/api/station5", require("./station/station5/dashboard-routes")(pool));
+
+// Station 5: read-only RFID tag return dashboard.
+app.use(
+  "/api/station5",
+  require("./station/station5/dashboard-routes")(pool)
+);
+
 
 
 // ========================================
@@ -99,6 +105,7 @@ app.use(express.static(frontend));
 // ========================================
 app.listen(PORT, () => {
   startStorageWorker();
+  startFaultMonitor(deviceHealth.getDeviceStatus);
   console.log("================================");
   console.log("SUGIHARA ROLLFLOW BACKEND");
   console.log(`Server: http://localhost:${PORT}`);

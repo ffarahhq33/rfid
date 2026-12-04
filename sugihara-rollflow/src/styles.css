@@ -4325,3 +4325,1513 @@ body:has(.queue-display-mode) {
     padding: 12px;
   }
 }
+
+
+/* ROLLFLOW COMPACT INFRASTRUCTURE */
+
+.infra-device-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.infra-device-grid .infra-device {
+  padding: 18px;
+}
+
+.infra-device-grid .infra-metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.infra-device-grid .infra-metric {
+  padding: 12px;
+  gap: 7px;
+}
+
+.infra-device-grid .infra-value {
+  font-size: 25px;
+}
+
+.infra-device-grid .infra-device-heading h3 {
+  font-size: 16px;
+}
+
+.infra-device-grid .infra-connections {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.infra-device-grid .infra-status {
+  font-size: 11px;
+  padding: 5px 8px;
+}
+
+.infra-device-grid .infra-detail-grid {
+  grid-template-columns: 1fr;
+}
+
+.infra-device-grid .infra-footer {
+  flex-wrap: wrap;
+}
+
+.infra-device-grid .infra-expand {
+  margin-top: 12px;
+}
+
+.infra-device-grid .infra-device-header {
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.infra-device-grid .infra-notice {
+  margin-bottom: 0;
+}
+
+@media (max-width: 1100px) {
+  .infra-device-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .infra-device-grid .infra-connections {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ROLLFLOW ACTIVE FAULT MONITORING */
+
+.overview-fault-panel {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 18px 0;
+}
+
+.overview-fault-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.overview-fault-heading h3 {
+  font-size: 15px;
+  margin: 0;
+}
+
+.overview-fault-heading > span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.overview-fault-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.overview-fault-row > svg {
+  flex-shrink: 0;
+}
+
+.overview-fault-row.good {
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.overview-fault-row.warning {
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.overview-fault-row.critical {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.overview-fault-row strong {
+  font-size: 13px;
+}
+
+.overview-fault-row p {
+  font-size: 12px;
+  margin: 5px 0 0;
+  line-height: 1.5;
+}
+
+.overview-fault-message {
+  flex: 1;
+  min-width: 0;
+}
+
+.overview-fault-panel > .hint {
+  font-size: 11px;
+  margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+  .overview-fault-row {
+    flex-wrap: wrap;
+  }
+}
+
+
+
+/* ROLLFLOW DIAGNOSTIC GROUPS */
+
+.diag-group {
+  margin-bottom: 18px;
+}
+
+.diag-group-heading {
+  margin-bottom: 10px;
+}
+
+.diag-group-heading h4 {
+  font-size: 14px;
+  margin: 0 0 4px;
+}
+
+.diag-group-heading p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.control-centre .diag-rfid-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.control-centre .diag-automatic-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.control-centre .diag-group .diag-station-button {
+  min-height: 85px;
+  padding: 12px !important;
+}
+
+.control-centre .diag-automatic-grid .diag-station-button {
+  flex-direction: row;
+  text-align: left;
+}
+
+.control-centre .diag-automatic-grid .diag-station-button svg {
+  color: #2563eb;
+}
+
+.control-centre .diag-automatic-grid .diag-station-button.active {
+  background: #eff6ff !important;
+  border-color: #60a5fa !important;
+  color: #1d4ed8 !important;
+  box-shadow: none;
+}
+
+@media (max-width: 760px) {
+  .control-centre .diag-rfid-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+
+/* ROLLFLOW RECENT FAULT HISTORY */
+
+.fault-history {
+  border-top: 1px solid #e2e8f0;
+  margin-top: 16px;
+  padding-top: 14px;
+}
+
+.fault-history > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-size: 14px;
+  list-style: none;
+}
+
+.fault-history > summary::-webkit-details-marker {
+  display: none;
+}
+
+.fault-history > summary > svg {
+  color: #7c3aed;
+}
+
+.fault-history > summary::after {
+  content: "＋";
+  color: #64748b;
+}
+
+.fault-history[open] > summary::after {
+  content: "−";
+}
+
+.fault-history-count {
+  margin-left: auto;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.fault-history-content {
+  margin-top: 14px;
+}
+
+.fault-history-event {
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  margin-bottom: 10px;
+}
+
+.fault-history-event-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.fault-history-event-header strong {
+  font-size: 13px;
+}
+
+.fault-history-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.fault-history-badge {
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.fault-history-badge.critical {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.fault-history-badge.warning,
+.fault-history-badge.unresolved {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.fault-history-badge.resolved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.fault-history-times {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+  padding: 12px 0;
+  border-top: 1px solid #f1f5f9;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.fault-history-times > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.fault-history-times span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.fault-history-times strong {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.fault-history-error {
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+@media (max-width: 850px) {
+  .fault-history-times {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ROLLFLOW COMPACT REPORTS */
+
+.live-reports {
+  gap: 15px;
+}
+
+.live-reports .report-metrics {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.live-reports button.report-metric {
+  display: block;
+  text-align: left;
+  padding: 15px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  color: #334155;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.live-reports .report-metric:hover {
+  border-color: #c4b5fd;
+  background: #faf8ff;
+}
+
+.live-reports .report-metric.selected {
+  border-color: #8b5cf6;
+  background: #f5f3ff;
+}
+
+.live-reports .report-metric span {
+  font-size: 12px;
+  margin-bottom: 7px;
+}
+
+.live-reports .report-metric strong {
+  font-size: 27px;
+}
+
+.live-reports .report-metric.selected strong {
+  color: #7c3aed;
+}
+
+.live-reports .report-tabs {
+  margin-bottom: 0;
+}
+
+.live-reports .report-tabs button.active {
+  background: #7c3aed !important;
+  border-color: #7c3aed !important;
+  color: #fff !important;
+}
+
+.live-reports .report-filters {
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.live-reports .report-filters select {
+  max-width: 190px;
+  font-size: 12px;
+}
+
+.live-reports .report-filters label {
+  flex: 1 1 260px;
+}
+
+.live-reports .report-status.transit {
+  background: #fff7ed;
+  color: #b45309;
+}
+
+.live-reports .report-status.stored {
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.live-reports .roll-journey-link {
+  color: #7c3aed;
+}
+
+.report-result-info {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #64748b;
+  font-size: 12px;
+  margin: 12px 0;
+}
+
+.report-limit-notice {
+  font-size: 12px;
+  color: #92400e;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.report-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 15px;
+  margin-top: 10px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.report-pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 1100px) {
+  .live-reports .report-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .live-reports .report-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .live-reports .report-filters select {
+    flex: 1 1 130px;
+    max-width: 100%;
+  }
+}
+
+/* ROLLFLOW REPORT CARD HEIGHT FIX */
+
+.live-reports button.report-metric {
+  height: auto !important;
+  min-height: 90px !important;
+  max-height: none !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  white-space: normal;
+  box-sizing: border-box;
+}
+
+.live-reports .report-metric span {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.live-reports .report-metric strong {
+  display: block;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.live-reports .report-metrics {
+  align-items: stretch;
+}
+
+/* ROLLFLOW COMPLETE ROLL TRACEABILITY */
+
+.journey-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.journey-details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 14px 0;
+}
+
+.journey-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.journey-detail > span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.journey-detail > strong {
+  font-size: 13px;
+  color: #334155;
+  overflow-wrap: anywhere;
+}
+
+.journey-detail.full {
+  grid-column: 1 / -1;
+}
+
+.journey-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid #e2e8f0;
+  padding: 15px 0;
+  margin-top: 12px;
+}
+
+.journey-section-heading h4 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.journey-section-heading > span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.roll-journey .roll-journey-dot {
+  background: #7c3aed;
+  border-color: #ede9fe;
+}
+
+.journey-reference {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.roll-journey .roll-journey-event {
+  min-width: 0;
+}
+
+.journey-expandable {
+  border-top: 1px solid #e2e8f0;
+  padding: 14px 0;
+  margin-top: 8px;
+}
+
+.journey-expandable summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.journey-expandable summary::-webkit-details-marker {
+  display: none;
+}
+
+.journey-expandable summary > svg {
+  color: #7c3aed;
+}
+
+.journey-expandable summary > span {
+  margin-left: auto;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.journey-expandable summary::after {
+  content: "+";
+  color: #64748b;
+}
+
+.journey-expandable[open] summary::after {
+  content: "−";
+}
+
+.journey-record {
+  padding: 12px;
+  margin-top: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.journey-record > strong {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.journey-error {
+  color: #b91c1c;
+  padding: 12px 0;
+}
+
+.roll-journey .status-sdy_received,
+.roll-journey .status-sdy_stored,
+.roll-journey .status-completed {
+  color: #166534;
+  background: #dcfce7;
+}
+
+@media (max-width: 600px) {
+  .journey-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .roll-journey-heading {
+    flex-wrap: wrap;
+  }
+}
+
+/* ROLLFLOW NEXT STEP ALIGNMENT */
+
+.roll-journey .roll-journey-pending {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.roll-journey-pending > svg {
+  flex-shrink: 0;
+}
+
+.roll-journey-pending > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.roll-journey-pending strong,
+.roll-journey-pending span {
+  display: block;
+}
+
+/* ROLLFLOW MOVEMENT HISTORY */
+
+.movement-history .movement-filters {
+  margin-bottom: 12px;
+}
+
+.movement-history .movement-filters label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.movement-history .movement-filters input {
+  text-align: left;
+}
+
+.movement-date-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.movement-date-filters > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.movement-date-filters > div > span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.movement-date-filters input {
+  padding: 8px 10px;
+  border: 1px solid #d5dce5;
+  border-radius: 7px;
+  background: #fff;
+  font-size: 12px;
+}
+
+.movement-date-filters > small {
+  font-size: 11px;
+  color: #64748b;
+  padding-bottom: 9px;
+}
+
+.movement-history .report-result-info {
+  align-items: center;
+}
+
+.movement-page-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.movement-page-size select {
+  padding: 5px 8px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+
+.movement-reference {
+  max-width: 230px;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+
+@media (max-width: 600px) {
+  .movement-date-filters > div {
+    flex: 1 1 130px;
+  }
+
+  .movement-date-filters input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+/* ROLLFLOW MOVEMENT TABLE POLISH */
+
+.live-reports button.roll-journey-link {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 2px 0 !important;
+  border-radius: 0;
+  color: #7c3aed;
+  text-decoration: underline;
+}
+
+.movement-history td.movement-reference {
+  max-width: 200px;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.5;
+}
+
+.movement-history .movement-date-filters {
+  margin-bottom: 8px;
+}
+
+.movement-history .report-result-info {
+  margin: 10px 0;
+}
+
+/* ROLLFLOW SHIPMENT RECONCILIATION */
+
+.shipment-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.shipment-report .shipment-metric {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  text-align: left;
+  padding: 14px;
+  min-height: 100px !important;
+  height: auto !important;
+  max-height: none !important;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  box-sizing: border-box;
+  box-shadow: none !important;
+  white-space: normal;
+}
+
+.shipment-report button.shipment-metric {
+  cursor: pointer;
+}
+
+.shipment-report .shipment-metric.selected {
+  border-color: #8b5cf6;
+  background: #f5f3ff;
+}
+
+.shipment-metric > span {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.shipment-metric > strong {
+  display: block;
+  font-size: 25px;
+  line-height: 1.2;
+  color: #334155;
+}
+
+.shipment-metric > small {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.shipment-metric.received > strong {
+  color: #166534;
+}
+
+.shipment-metric.outstanding > strong {
+  color: #b45309;
+}
+
+.shipment-metric.rate > strong {
+  color: #7c3aed;
+}
+
+.shipment-report .shipment-filters label {
+  flex-direction: row;
+  align-items: center;
+}
+
+.shipment-report .shipment-filters input {
+  text-align: left;
+}
+
+.shipment-report .report-result-info {
+  align-items: center;
+}
+
+.shipment-exception-label {
+  font-size: 11px;
+  color: #b91c1c;
+  margin-top: 5px;
+}
+
+.shipment-report button.shipment-exception {
+  color: #b91c1c;
+  margin: 5px 0;
+}
+
+.shipment-report .shipment-footnote {
+  font-size: 11px;
+  margin-top: 12px;
+  color: #64748b;
+}
+
+@media (max-width: 800px) {
+  .shipment-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ROLLFLOW STANDARD STATUS COLOURS */
+
+.live-reports .report-status.status-registered,
+.live-reports .roll-journey-status.status-registered {
+  background: #f1f5f9 !important;
+  color: #64748b !important;
+}
+
+.live-reports .report-status.status-pk_stored,
+.live-reports .roll-journey-status.status-pk_stored,
+.live-reports .report-status.status-sdy_stored,
+.live-reports .roll-journey-status.status-sdy_stored,
+.live-reports .report-status.status-completed,
+.live-reports .roll-journey-status.status-completed,
+.live-reports .shipment-report .report-status.stored {
+  background: #dcfce7 !important;
+  color: #166534 !important;
+}
+
+.live-reports .report-status.status-in_transit,
+.live-reports .roll-journey-status.status-in_transit,
+.live-reports .shipment-report .report-status.transit {
+  background: #fff7ed !important;
+  color: #b45309 !important;
+}
+
+.live-reports .report-status.status-sdy_received,
+.live-reports .roll-journey-status.status-sdy_received {
+  background: #dbeafe !important;
+  color: #1d4ed8 !important;
+}
+
+.live-reports .report-status.status-issued,
+.live-reports .roll-journey-status.status-issued {
+  background: #f3e8ff !important;
+  color: #7c3aed !important;
+}
+
+
+/* ==========================================
+   ROLLFLOW STATION 2 - TV VIEWPORT LAYOUT
+   Applies only when Display mode is enabled
+   ========================================== */
+
+body:has(.dispatch-queue.queue-display-mode) {
+  overflow: hidden !important;
+}
+
+.dispatch-queue.queue-display-mode {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999;
+  box-sizing: border-box !important;
+
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+
+  max-width: none !important;
+  max-height: none !important;
+  min-height: 0 !important;
+
+  margin: 0 !important;
+  padding: clamp(12px, 1.4vw, 28px) !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+  gap: clamp(8px, 1.2vh, 16px) !important;
+
+  overflow: hidden !important;
+  background: #f8fafc !important;
+}
+
+/* Compact display heading */
+
+.dispatch-queue.queue-display-mode .queue-heading {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-heading h2 {
+  font-size: clamp(24px, 3.5vh, 46px) !important;
+  line-height: 1.15 !important;
+  margin: 4px 0 !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-heading p {
+  margin: 4px 0 0 !important;
+  font-size: clamp(11px, 1.5vh, 18px) !important;
+}
+
+/* Compact current RFID tag */
+
+.dispatch-queue.queue-display-mode .s2-current-tag {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: clamp(8px, 1.2vh, 18px) 18px !important;
+}
+
+.dispatch-queue.queue-display-mode .s2-current-header {
+  margin: 0 !important;
+}
+
+.dispatch-queue.queue-display-mode .s2-tag-number {
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 4px 0 !important;
+  padding: 8px 0 !important;
+
+  font-size: clamp(17px, 2.7vh, 36px) !important;
+  line-height: 1.3 !important;
+}
+
+.dispatch-queue.queue-display-mode .tag-placeholder {
+  font-size: clamp(16px, 2.4vh, 28px) !important;
+}
+
+.dispatch-queue.queue-display-mode .s2-current-info-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px !important;
+  margin: 4px 0 !important;
+}
+
+.dispatch-queue.queue-display-mode .s2-current-info-grid > div {
+  padding: 6px 10px !important;
+}
+
+.dispatch-queue.queue-display-mode .s2-current-info-grid small {
+  margin-bottom: 2px !important;
+}
+
+.dispatch-queue.queue-display-mode .s2-current-footer {
+  margin: 4px 0 0 !important;
+  padding: 0 !important;
+}
+
+.dispatch-queue.queue-display-mode .s2-current-error {
+  margin: 4px 0 !important;
+}
+
+/* Use the remaining available screen height */
+
+.dispatch-queue.queue-display-mode .queue-board {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0 !important;
+
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-columns {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+
+  flex: 1 1 0 !important;
+  align-items: stretch !important;
+
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 12px !important;
+
+  overflow: hidden !important;
+}
+
+/* Equal-height waiting and dispatched panels */
+
+.dispatch-queue.queue-display-mode .queue-column {
+  display: flex !important;
+  flex-direction: column !important;
+
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-column > header {
+  flex: 0 0 auto !important;
+  padding: 8px 12px !important;
+  margin: 0 !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-column h3 {
+  font-size: clamp(16px, 2.3vh, 28px) !important;
+}
+
+/* Keep roll lists inside the TV viewport */
+
+.dispatch-queue.queue-display-mode .queue-rolls {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0 !important;
+
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+
+  gap: 6px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+
+  overscroll-behavior: contain;
+}
+
+/* Responsive roll cards */
+
+.dispatch-queue.queue-display-mode .queue-column .queue-ticket {
+  flex: 0 0 auto !important;
+
+  min-height: 0 !important;
+  height: auto !important;
+
+  padding: clamp(7px, 1.1vh, 14px) 12px !important;
+  margin: 0 !important;
+
+  line-height: 1.2 !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-ticket strong,
+.dispatch-queue.queue-display-mode .queue-ticket .mono {
+  font-size: clamp(14px, 2.1vh, 26px) !important;
+  line-height: 1.2 !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-ticket span,
+.dispatch-queue.queue-display-mode .queue-ticket p,
+.dispatch-queue.queue-display-mode .queue-ticket small,
+.dispatch-queue.queue-display-mode .queue-ticket time {
+  font-size: clamp(11px, 1.6vh, 20px) !important;
+  line-height: 1.3 !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-empty {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-summary,
+.dispatch-queue.queue-display-mode .queue-workflow-heading,
+.dispatch-queue.queue-display-mode .queue-footer {
+  display: none !important;
+}
+
+
+/* Station 2 - Actual browser fullscreen */
+
+.dispatch-queue.queue-display-mode:fullscreen {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  background: #f8fafc !important;
+}
+
+.dispatch-queue.queue-display-mode::backdrop {
+  background: #f8fafc;
+}
+
+.dispatch-queue.queue-display-mode .queue-rolls {
+  scrollbar-width: none;
+  scroll-behavior: auto !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-rolls::-webkit-scrollbar {
+  display: none;
+}
+
+
+/* ==========================================
+   STATION 2 - BALANCED BOX ALIGNMENT
+   ========================================== */
+
+/* Consistent outer spacing */
+
+.dispatch-queue {
+  box-sizing: border-box !important;
+  padding: 16px !important;
+  gap: 12px !important;
+}
+
+/* Align the heading */
+
+.dispatch-queue > .queue-heading {
+  margin: 0 !important;
+  padding: 0 0 6px !important;
+}
+
+/* Align Current Tag with both workflow panels */
+
+.dispatch-queue > .s2-current-tag {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  min-height: 0 !important;
+}
+
+/* Remove redundant space from tag footer */
+
+.dispatch-queue .s2-current-footer {
+  margin: 0 !important;
+  min-height: 0 !important;
+}
+
+.dispatch-queue .s2-current-footer:not(:has(span:not(:empty))) {
+  display: none !important;
+}
+
+/* Align Waiting and Dispatched */
+
+.dispatch-queue > .queue-columns {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 12px !important;
+  align-items: stretch !important;
+}
+
+/* Center empty panel content */
+
+.dispatch-queue .queue-column {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0;
+}
+
+.dispatch-queue .queue-rolls {
+  flex: 1 1 auto;
+}
+
+.dispatch-queue .queue-empty {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* ==========================================
+   TV MODE - FILL AVAILABLE CARD SPACE
+   ========================================== */
+
+.dispatch-queue.queue-display-mode {
+  padding: clamp(12px, 1.4vw, 28px) !important;
+}
+
+.dispatch-queue.queue-display-mode .queue-rolls {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+}
+
+/* Expand cards when four or fewer rolls are shown */
+
+.dispatch-queue.queue-display-mode
+.queue-rolls:not(:has(.queue-ticket:nth-of-type(5)))
+> .queue-ticket {
+  flex: 1 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 5px !important;
+}
+
+/* Maintain compact cards for larger queues */
+
+.dispatch-queue.queue-display-mode
+.queue-rolls:has(.queue-ticket:nth-of-type(5))
+> .queue-ticket {
+  flex: 0 0 auto !important;
+}
+
+
+
+/* ==========================================
+   STATION 3 - BALANCED NORMAL LAYOUT
+   ========================================== */
+
+#station3-receiving-board {
+  box-sizing: border-box !important;
+  padding: 16px !important;
+  gap: 12px !important;
+}
+
+#station3-receiving-board > .queue-heading {
+  padding: 0 0 6px !important;
+  margin: 0 !important;
+}
+
+#station3-receiving-board > .queue-columns {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 12px !important;
+  align-items: stretch !important;
+}
+
+#station3-receiving-board .queue-column {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+}
+
+#station3-receiving-board .queue-empty {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+
+/* ==========================================
+   STATION 3 - FACTORY TV FULLSCREEN
+   ========================================== */
+
+#station3-receiving-board:fullscreen {
+  box-sizing: border-box !important;
+
+  width: 100% !important;
+  height: 100% !important;
+
+  min-height: 0 !important;
+  max-height: none !important;
+  max-width: none !important;
+
+  margin: 0 !important;
+  padding: clamp(12px, 1.4vw, 28px) !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+
+  background: #f8fafc !important;
+  overflow: hidden !important;
+}
+
+#station3-receiving-board::backdrop {
+  background: #f8fafc;
+}
+
+/* Header */
+
+#station3-receiving-board:fullscreen > .queue-heading {
+  flex: 0 0 auto !important;
+  padding: 0 0 6px !important;
+  margin: 0 !important;
+}
+
+#station3-receiving-board:fullscreen .queue-heading h2 {
+  font-size: clamp(24px, 3.5vh, 46px) !important;
+  line-height: 1.15 !important;
+}
+
+#station3-receiving-board:fullscreen .station3-clock-box strong {
+  font-size: clamp(24px, 3.5vh, 42px) !important;
+}
+
+/* Keep important operational warnings visible */
+
+#station3-receiving-board:fullscreen > [role="alert"],
+#station3-receiving-board:fullscreen > [role="status"] {
+  flex: 0 0 auto !important;
+  max-height: 18vh;
+  overflow-y: auto;
+  margin: 0 !important;
+}
+
+#station3-receiving-board:fullscreen
+.station3-health-warning {
+  padding: 6px 10px !important;
+}
+
+/* Fill remaining screen height */
+
+#station3-receiving-board:fullscreen > .queue-columns {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+
+  flex: 1 1 0 !important;
+
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+
+  overflow: hidden !important;
+}
+
+/* Equal-height workflow panels */
+
+#station3-receiving-board:fullscreen .queue-column {
+  display: flex !important;
+  flex-direction: column !important;
+
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+#station3-receiving-board:fullscreen .queue-column > header {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding: 10px 14px !important;
+}
+
+#station3-receiving-board:fullscreen .queue-column h3 {
+  font-size: clamp(16px, 2.5vh, 30px) !important;
+}
+
+/* Independent scrollable lists */
+
+#station3-receiving-board:fullscreen .queue-rolls {
+  display: flex !important;
+  flex-direction: column !important;
+
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+
+  gap: 8px !important;
+  padding: 8px !important;
+
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+
+  scroll-behavior: auto !important;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+
+#station3-receiving-board:fullscreen
+.queue-rolls::-webkit-scrollbar {
+  display: none;
+}
+
+/* Responsive roll cards */
+
+#station3-receiving-board:fullscreen
+.queue-column .queue-ticket {
+  flex: 0 0 auto !important;
+
+  min-height: 0 !important;
+  height: auto !important;
+
+  padding: clamp(8px, 1.2vh, 16px) 14px !important;
+  margin: 0 !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 4px !important;
+}
+
+#station3-receiving-board:fullscreen
+.queue-ticket strong {
+  font-size: clamp(15px, 2.2vh, 28px) !important;
+}
+
+#station3-receiving-board:fullscreen
+.queue-ticket span {
+  font-size: clamp(12px, 1.7vh, 21px) !important;
+  line-height: 1.3 !important;
+}
+
+#station3-receiving-board:fullscreen
+.station3-extra span {
+  font-size: clamp(10px, 1.4vh, 17px) !important;
+  overflow-wrap: anywhere;
+}
+
+/* Expand cards when four or fewer rolls are present */
+
+#station3-receiving-board:fullscreen
+.queue-rolls:not(:has(.queue-ticket:nth-of-type(5)))
+> .queue-ticket {
+  flex: 1 0 auto !important;
+}
+
+/* Hide redundant sections only */
+
+#station3-receiving-board:fullscreen .queue-summary,
+#station3-receiving-board:fullscreen .queue-workflow-heading,
+#station3-receiving-board:fullscreen .queue-footer {
+  display: none !important;
+}

@@ -1,9 +1,29 @@
+import { downloadReportCSV } from "./reportExport";
+import ShipmentReport from "./ShipmentReport";
+import MovementHistory from "./MovementHistory";
 import RollJourney from "./RollJourney";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Download, RefreshCw, Search } from "lucide-react";
 import { Card } from "./UI";
 
-const API = "/api/station2/reports/live";
+const API = "/api/station2/reports/inventory";
+const PAGE_SIZE = 15;
+
+const STATUS_LABELS = {
+  REGISTERED: "Registered",
+  PK_STORED: "PK Stored",
+  IN_TRANSIT: "In Transit",
+  SDY_RECEIVED: "SDY Received",
+  SDY_STORED: "SDY Stored",
+  ISSUED: "Issued",
+  COMPLETED: "Completed"
+};
+
+function rollLocation(roll) {
+  return roll.status === "IN_TRANSIT"
+    ? "PK → SDY"
+    : roll.location || "—";
+}
 
 function formatTime(value) {
   if (!value) return "—";
@@ -15,118 +35,212 @@ function formatTime(value) {
   });
 }
 
-function exportCSV(rows) {
-  const columns = [
-    ["Roll ID", "id"],
-    ["EPC", "epc"],
-    ["Model", "model"],
-    ["Lot", "lot"],
-    ["Length (m)", "length"],
-    ["Status", "status"],
-    ["Station", "station"],
-    ["Location", "location"],
-    ["Shipment", "shipment_code"],
-    ["Dispatched At", "dispatched_at"]
-  ];
-
-  const csv = [
-    columns.map(([label]) => label),
-    ...rows.map(row =>
-      columns.map(([, key]) => row[key] ?? "")
-    )
-  ]
-    .map(row => row.map(
-      value => '"' +
-        String(value).replaceAll('"', '""') +
-        '"'
-    ).join(","))
-    .join("\r\n");
-
-  const blob = new Blob(
-    ["\uFEFF" + csv],
-    { type: "text/csv;charset=utf-8" }
-  );
-
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "rollflow-live-inventory.csv";
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
 export default function LiveReports() {
   const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [error, setError] = useState("");
+
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
+
   const [query, setQuery] = useState("");
+  const [modelFilter, setModelFilter] = useState("ALL");
+  const [locationFilter, setLocationFilter] = useState("ALL");
+  const [page, setPage] = useState(1);
+  const [lastRefresh, setLastRefresh] = useState(null);
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [tab, setTab] = useState("inventory");
   const [selectedRollId, setSelectedRollId] = useState(null);
 
-  async function refresh() {
+  useEffect(() => {
+    let active = true;
+    let controller;
+
+    setLoading(true);
+    setError("");
+
+    async function load() {
+      controller?.abort();
+
+      const current = new AbortController();
+      controller = current;
+
+      const params = new URLSearchParams({
+        q: query.trim(),
+        status: statusFilter,
+        model: modelFilter,
+        location: locationFilter,
+        page: String(page),
+        pageSize: String(PAGE_SIZE)
+      });
+
+      const timeout = setTimeout(
+        () => current.abort(), 10000
+      );
+
+      try {
+        const response = await fetch(
+          `${API}?${params}`,
+          {
+            cache: "no-store",
+            signal: current.signal
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const result = await response.json();
+
+        if (
+          !result.success ||
+          !result.summary ||
+          !result.pagination ||
+          !result.options ||
+          !Array.isArray(result.rolls)
+        ) {
+          throw new Error("Invalid inventory response");
+        }
+
+        if (active && controller === current) {
+          setData(result);
+          setLastRefresh(new Date().toISOString());
+          setError("");
+        }
+
+      } catch (err) {
+        if (active && controller === current) {
+          setError(
+            err.name === "AbortError"
+              ? "Request timed out"
+              : err.message
+          );
+        }
+
+      } finally {
+        clearTimeout(timeout);
+
+        if (active && controller === current) {
+          setLoading(false);
+        }
+      }
+    }
+
+    const debounce = setTimeout(load, 300);
+    const timer = setInterval(load, 15000);
+
+    return () => {
+      active = false;
+      clearTimeout(debounce);
+      clearInterval(timer);
+      controller?.abort();
+    };
+
+  }, [
+    query,
+    statusFilter,
+    modelFilter,
+    locationFilter,
+    page,
+    refreshKey
+  ]);
+
+  function refresh() {
+    setRefreshKey(k => k + 1);
+  }
+
+  const models = data?.options?.models || [];
+  const locations = data?.options?.locations || [];
+
+  const pagination = data?.pagination;
+
+  const matchingTotal = pagination?.total ?? 0;
+  const pageCount = pagination?.totalPages ?? 1;
+  const currentPage = pagination?.page ?? 1;
+
+  const pageStart = (currentPage - 1) * PAGE_SIZE;
+
+  const visibleRolls =
+    loading ? [] : data?.rolls || [];
+
+  const matchingLength = data?.matchingLength;
+
+  function selectStatus(status) {
+    setTab("inventory");
+    setStatusFilter(status);
+    setQuery("");
+    setModelFilter("ALL");
+    setLocationFilter("ALL");
+    setPage(1);
+  }
+
+  function clearFilters() {
+    selectStatus("ALL");
+  }
+
+  const summary = data?.summary || {};
+
+
+  async function handleCSVExport() {
+    if (exporting) return;
+
+    setExporting(true);
+    setExportError("");
+
     try {
-      const response = await fetch(API, { cache: "no-store" });
+      await downloadReportCSV(
+        "inventory",
+        {
+          q: query.trim(),
+        status: statusFilter,
+        model: modelFilter,
+        location: locationFilter
+        }
+      );
 
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-
-      const result = await response.json();
-
-      if (!result.success) {
-        throw new Error(result.message || "Report unavailable");
-      }
-
-      setData(result);
-      setError("");
     } catch (err) {
-      setError(err.message);
+      setExportError(err.message);
+
+    } finally {
+      setExporting(false);
     }
   }
 
-  useEffect(() => {
-    refresh();
-    const timer = setInterval(refresh, 15000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-
-    return (data?.rolls || []).filter(roll => {
-      const matchesStatus =
-        statusFilter === "ALL" ||
-        roll.status === statusFilter;
-
-      const matchesQuery = [
-        roll.id,
-        roll.epc,
-        roll.model,
-        roll.lot,
-        roll.shipment_code
-      ].some(value =>
-        String(value || "").toLowerCase().includes(q)
-      );
-
-      return matchesStatus && matchesQuery;
-    });
-  }, [data, query, statusFilter]);
-
-  const summary = data?.summary || {};
 
   return (
     <div className="live-reports">
       <div className="report-metrics">
         {[
-          ["Total rolls", summary.total ?? "—"],
-          ["PK Storage", summary.pkStored ?? "—"],
-          ["In Transit", summary.inTransit ?? "—"],
-          ["SDY Received", summary.received ?? "—"]
-        ].map(([name, value]) => (
-          <div className="report-metric" key={name}>
+          ["Total rolls", summary.total, "ALL"],
+          ["PK Storage", summary.pkStored, "PK_STORED"],
+          ["In Transit", summary.inTransit, "IN_TRANSIT"],
+          ["SDY Received", summary.received, "SDY_RECEIVED"],
+          ["SDY Storage", summary.sdyStored, "SDY_STORED"],
+          ["Completed", summary.completed, "COMPLETED"]
+        ].map(([name, value, status]) => (
+          <button
+            type="button"
+            key={status}
+            className={
+              "report-metric " +
+              (tab === "inventory" &&
+                statusFilter === status
+                ? "selected" : "")
+            }
+            aria-pressed={
+              tab === "inventory" &&
+              statusFilter === status
+            }
+            disabled={!data || Boolean(error)}
+            onClick={() => selectStatus(status)}
+          >
             <span>{name}</span>
-            <strong>{value}</strong>
-          </div>
+            <strong>
+              {error ? "—" : value ?? "—"}
+            </strong>
+          </button>
         ))}
       </div>
 
@@ -150,6 +264,15 @@ export default function LiveReports() {
         >
           Movement History
         </button>
+
+        <button
+          className={
+            tab === "shipments" ? "active" : "secondary"
+          }
+          onClick={() => setTab("shipments")}
+        >
+          Shipment Report
+        </button>
       </div>
 
       {tab === "inventory" ? (
@@ -158,40 +281,129 @@ export default function LiveReports() {
           subtitle="Current records from PostgreSQL"
           action={
             <button
+              type="button"
               className="secondary"
-              disabled={!data}
-              onClick={() => exportCSV(filtered)}
+              disabled={
+                exporting ||
+                loading ||
+                !data ||
+                Boolean(error) ||
+                matchingTotal === 0
+              }
+              onClick={handleCSVExport}
             >
               <Download size={15} />
-              Export CSV
+              {exporting ? "Exporting..." : "Export CSV"}
             </button>
           }
         >
-          <div className="report-filters">
+
+          {exportError && (
+            <p
+              className="report-limit-notice"
+              role="alert"
+            >
+              CSV Export: {exportError}
+            </p>
+          )}
+<div className="report-filters">
             <label>
               <Search size={16} />
               <input
-                placeholder="Search Roll ID, EPC, model or shipment..."
+                placeholder="Search Roll ID, EPC, model, lot..."
+                maxLength={200}
                 value={query}
-                onChange={e => setQuery(e.target.value)}
+                onChange={e => {
+                  setQuery(e.target.value);
+                  setPage(1);
+                }}
               />
             </label>
 
             <select
+              aria-label="Filter by status"
               value={statusFilter}
-              onChange={e => setStatusFilter(e.target.value)}
+              onChange={e => {
+                  setStatusFilter(e.target.value);
+                  setPage(1);
+                }}
             >
               <option value="ALL">All statuses</option>
-              <option value="PK_STORED">PK Stored</option>
-              <option value="IN_TRANSIT">In Transit</option>
-              <option value="RECEIVED">Received</option>
-              <option value="SDY_STORED">SDY Stored</option>
+              {Object.entries(STATUS_LABELS).map(
+                ([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                )
+              )}
             </select>
+
+            <select
+              aria-label="Filter by model"
+              value={modelFilter}
+              onChange={e => {
+                  setModelFilter(e.target.value);
+                  setPage(1);
+                }}
+            >
+              <option value="ALL">All models</option>
+              {models.map(model => (
+                <option key={model} value={model}>
+                  {model}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Filter by location"
+              value={locationFilter}
+              onChange={e => {
+                  setLocationFilter(e.target.value);
+                  setPage(1);
+                }}
+            >
+              <option value="ALL">All locations</option>
+              {locations.map(location => (
+                <option key={location} value={location}>
+                  {location}
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              className="secondary"
+              onClick={clearFilters}
+            >
+              Clear
+            </button>
 
             <button className="secondary" onClick={refresh}>
               <RefreshCw size={15} />
               Refresh
             </button>
+          </div>
+
+          <div className="report-result-info">
+            <span>
+              {loading
+                ? "Loading inventory..."
+                : error
+                ? "Inventory refresh failed"
+                : !data
+                ? "Awaiting data"
+                : `${matchingTotal} matching rolls · ${
+                    Number(matchingLength || 0)
+                      .toLocaleString("en-MY", {
+                        maximumFractionDigits: 2
+                      })
+                  } m`}
+            </span>
+            <span>
+              {lastRefresh
+                ? `Last refresh: ${formatTime(lastRefresh)}`
+                : "Awaiting data"}
+            </span>
           </div>
 
           <div className="table-scroll">
@@ -203,11 +415,11 @@ export default function LiveReports() {
                   <th>Length</th>
                   <th>Status</th>
                   <th>Location</th>
-                  <th>Dispatched</th>
+                  <th>Last Updated</th>
                 </tr>
               </thead>
               <tbody>
-                {filtered.map(roll => (
+                {visibleRolls.map(roll => (
                   <tr key={roll.id}>
                     <td>
                       <button
@@ -226,76 +438,67 @@ export default function LiveReports() {
                     <td>{roll.length ?? "—"} m</td>
                     <td>
                       <span className={
-                        "report-status " +
-                        (roll.status === "IN_TRANSIT"
-                          ? "transit"
-                          : roll.status === "PK_STORED"
-                            ? "stored"
-                            : "")
+                        "report-status status-" +
+                        String(roll.status).toLowerCase()
                       }>
-                        {roll.status}
+                        {STATUS_LABELS[roll.status] || roll.status}
                       </span>
                     </td>
                     <td>
-                      {roll.status === "IN_TRANSIT"
-                        ? "PK → SDY"
-                        : roll.location}
+                      {rollLocation(roll)}
                     </td>
-                    <td>{formatTime(roll.dispatched_at)}</td>
+                    <td>{formatTime(roll.updated_at)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
 
-            {!filtered.length && (
+            {data && !loading && !error && matchingTotal === 0 && (
               <p className="hint">No matching rolls.</p>
             )}
           </div>
-        </Card>
-      ) : (
-        <Card
-          title="Movement History"
-          subtitle="Actual roll events recorded in PostgreSQL"
-        >
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Time (MYT)</th>
-                  <th>Roll ID</th>
-                  <th>Event</th>
-                  <th>Site</th>
-                  <th>Reference</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(data?.events || []).map((event, index) => (
-                  <tr key={`${event.roll_id}-${index}`}>
-                    <td>{formatTime(event.event_time)}</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="roll-journey-link mono"
-                        onClick={() =>
-                          setSelectedRollId(event.roll_id)
-                        }
-                      >
-                        {event.roll_id}
-                      </button>
-                    </td>
-                    <td>
-                      {event.action_label ||
-                        event.event_type ||
-                        "—"}
-                    </td>
-                    <td>{event.site || "—"}</td>
-                    <td>{event.reference_code || "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+
+          <div className="report-pagination">
+            <span>
+              {!loading && matchingTotal
+                ? `Showing ${pageStart + 1}–${Math.min(
+                    pageStart + PAGE_SIZE,
+                    matchingTotal
+                  )} of ${matchingTotal}`
+                : "—"}
+            </span>
+
+            <div>
+              <button
+                className="secondary"
+                disabled={loading || !pagination || currentPage <= 1}
+                onClick={() => setPage(currentPage - 1)}
+              >
+                Previous
+              </button>
+
+              <span>{currentPage} / {pageCount}</span>
+
+              <button
+                className="secondary"
+                disabled={loading || !pagination || currentPage >= pageCount}
+                onClick={() => setPage(currentPage + 1)}
+              >
+                Next
+              </button>
+            </div>
           </div>
         </Card>
+      ) : (
+        tab === "history" ? (
+          <MovementHistory
+            onSelectRoll={setSelectedRollId}
+          />
+        ) : (
+          <ShipmentReport
+            onSelectRoll={setSelectedRollId}
+          />
+        )
       )}
       {selectedRollId && (
         <div className="roll-journey-overlay">
@@ -307,8 +510,6 @@ export default function LiveReports() {
           >
             <RollJourney
               rollId={selectedRollId}
-              rolls={data?.rolls || []}
-              events={data?.events || []}
               onClose={() => setSelectedRollId(null)}
             />
           </div>

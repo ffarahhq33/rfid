@@ -8,7 +8,6 @@ import {
   Activity,
   Wifi,
   Clock,
-  Server,
   AlertTriangle
 } from "lucide-react";
 
@@ -50,7 +49,7 @@ function uptime(value) {
   return `${days}d ${hours}h ${minutes}m`;
 }
 
-function freshness(device, elapsed = 0) {
+export function freshness(device, elapsed = 0) {
   if (device.piStatus === "PLANNED") {
     return "PLANNED";
   }
@@ -602,7 +601,7 @@ export default function InfrastructureMonitoring({
       <div className="infra-panel-header">
 
         <div>
-          <h2>Device Infrastructure</h2>
+          <h2>RFID Device Infrastructure</h2>
           <p className="hint">
             Live Raspberry Pi hardware and service monitoring
           </p>
@@ -639,25 +638,18 @@ export default function InfrastructureMonitoring({
         </p>
       )}
 
-      {devices.map(device => (
-        <DeviceCard
-          key={device.station}
-          device={device}
-          elapsed={elapsed}
-          onSelectStation={onSelectStation}
-        />
-      ))}
-
-      <div className="infra-notice">
-        <Server size={20} />
-        <div>
-          <strong>Central server monitoring</strong>
-          <p className="hint">
-            AI Atom hardware and PostgreSQL health
-            monitoring are not configured yet.
-          </p>
-        </div>
+      <div className="infra-device-grid">
+        {devices.map(device => (
+          <DeviceCard
+            key={device.station}
+            device={device}
+            elapsed={elapsed}
+            onSelectStation={onSelectStation}
+          />
+        ))}
       </div>
+
+
 
       <p className="hint">
         API polling: every 5 seconds.
