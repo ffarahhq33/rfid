@@ -4,9 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "dev": "npm --prefix ../backend run start:testing",
+    "build": "vite build"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

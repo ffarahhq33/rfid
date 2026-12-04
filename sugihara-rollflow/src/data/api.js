@@ -63,6 +63,18 @@ export async function saveNewRoll(roll) {
   return result;
 }
 
+export async function saveRollCorrection(id, details) {
+  const response = await fetch(`/api/station0/registrations/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(details),
+  });
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    throw new Error(error?.message || `Correction failed: HTTP ${response.status}`);
+  }
+}
+
 // Station 0 database history. This intentionally does not replace loadRolls()
 // because the other station pages remain in team demo mode for now.
 export async function loadStation0Registrations() {
@@ -76,6 +88,10 @@ export async function loadStation0Registrations() {
     epc: roll.epc,
     model: roll.model_code,
     lot: roll.lot_no || "—",
+    lotNumber: roll.lot_no || "",
+    dateOfBirth: roll.date_of_birth || "",
+    revision: roll.revision,
+    storedInPk: roll.status === "PK_STORED" && Number(roll.current_station) === 1,
     length: Number(roll.length_m),
     location: roll.storage_location || "Unassigned",
     status: roll.status === "AVAILABLE" ? "Available" : (roll.status === "REGISTERED" ? "Registered" : (roll.status || "Unknown")),
@@ -96,9 +112,13 @@ export async function loadStation1Inventory() {
     epc: roll.epc,
     model: roll.model_code,
     lot: roll.lot_no || "—",
+    lotNumber: roll.lot_no || "",
+    dateOfBirth: roll.date_of_birth || "",
+    revision: roll.revision,
+    storedInPk: true,
     length: Number(roll.length_m),
     location: roll.storage_location || "Unassigned",
-    status: "Available",
+    status: (roll.available ?? (roll.status === "PK_STORED")) ? "Available" : "Not available",
     currentStation: roll.current_station,
     registeredAt: roll.registered_at,
   }));
@@ -116,8 +136,9 @@ export async function loadStation4Inventory() {
     model: roll.model_code,
     lot: roll.lot_no || "—",
     length: Number(roll.length_m),
-    location: "SDY Storage",
-    status: roll.status,
+    location: roll.storage_location || "SDY Storage",
+    status: roll.status === "SDY_STORED" ? "Available" : roll.status,
+    dateOfBirth: roll.date_of_birth || "",
     currentStation: roll.current_station,
     registeredAt: roll.registered_at,
   }));

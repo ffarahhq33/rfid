@@ -1,3 +1,5 @@
+const { correctStoredRoll, RegistrationError } = require("./registration-service");
+
 // Station 0 history always shows registered rolls, including later transfers.
 // Auth middleware supplied by station0/routes.js.
 function registerHistoryRoutes(router, pool, verifyToken) {
@@ -15,6 +17,8 @@ function registerHistoryRoutes(router, pool, verifyToken) {
               r.model_code,
               r.lot_no,
               r.length_m,
+              r.date_of_birth::text AS date_of_birth,
+              r.xmin::text AS revision,
               sl.location_code AS storage_location,
               r.registered_at,
               to_char(
@@ -38,6 +42,15 @@ function registerHistoryRoutes(router, pool, verifyToken) {
     } catch (error) {
       console.error('[STATION 0 HISTORY]', error);
       return res.status(500).json({ success: false, message: 'Could not load registration history' });
+    }
+  });
+  router.patch("/registrations/:rollCode", verifyToken, async (req, res, next) => {
+    try {
+      await correctStoredRoll(pool, req.params.rollCode, req.body);
+      res.sendStatus(204);
+    } catch (error) {
+      if (!(error instanceof RegistrationError)) return next(error);
+      res.status(error.status).json({ message: error.message, code: error.code });
     }
   });
 }

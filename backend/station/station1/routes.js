@@ -27,10 +27,23 @@ router.get("/inventory", requireDashboardToken, async (_req, res) => {
           r.model_code,
           r.lot_no,
           r.length_m,
+          r.date_of_birth::text AS date_of_birth,
+          r.xmin::text AS revision,
           sl.location_code AS storage_location,
           r.current_station,
           r.status,
-          r.registered_at
+          r.registered_at,
+          COALESCE(sl.site = 'PK' AND sl.active, FALSE)
+            AND NOT EXISTS (
+              SELECT 1 FROM station2_dispatch_batch_rolls br
+              JOIN station2_dispatch_batches b ON b.batch_id = br.batch_id
+              WHERE br.roll_id = r.roll_id AND b.status IN ('PREPARING', 'READY')
+            )
+            AND NOT EXISTS (
+              SELECT 1 FROM shipment_rolls sr
+              JOIN shipments s ON s.shipment_id = sr.shipment_id
+              WHERE sr.roll_id = r.roll_id AND s.status IN ('IN_TRANSIT', 'PARTIALLY_RECEIVED')
+            ) AS available
       FROM rolls r
       LEFT JOIN tag_assignments ta
         ON ta.roll_id = r.roll_id

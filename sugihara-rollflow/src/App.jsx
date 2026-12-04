@@ -69,13 +69,26 @@ const stamp = () =>
 
 let eventKey = 0;
 
-export default function App() {
-  const [page, setPage] = useState(
-    Math.max(
-      0,
-      Math.min(8, Number.parseInt(location.hash.slice(1), 10) || 0),
-    ),
-  );
+export default function App({ session, signOut, signingOut, sessionError }) {
+  const operator = session.role === "operator";
+  const homePage = operator ? 1 : 0;
+  const [page, setPage] = useState(() => {
+    const requested = Number.parseInt(location.hash.slice(1), 10);
+    if (operator) return requested === 2 ? 2 : homePage;
+    return Math.max(0, Math.min(8, requested || 0));
+  });
+
+  useEffect(() => {
+    if (!operator) return;
+    const syncStation = () => {
+      const station = location.hash === "#2" ? 2 : 1;
+      if (location.hash !== `#${station}`) history.replaceState(null, "", `#${station}`);
+      setPage(station);
+    };
+    syncStation();
+    window.addEventListener("hashchange", syncStation);
+    return () => window.removeEventListener("hashchange", syncStation);
+  }, [operator]);
 
   const [rolls, setRolls] = useState(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -132,6 +145,7 @@ export default function App() {
   eventsRef.current = events;
 
   const navigate = (n) => {
+    if (operator && n !== 1 && n !== 2) return;
     setPage(n);
     location.hash = n;
     setMenu(false);
@@ -369,11 +383,11 @@ export default function App() {
 
   return (
     <div className="app">
-      <aside className={menu ? "sidebar open" : "sidebar"}>
+      <aside className={`sidebar${menu ? " open" : ""}${session.role === "full" ? " management-sidebar" : ""}`}>
         <a
           className="brand"
-          href="#0"
-          onClick={() => navigate(0)}
+          href={`#${homePage}`}
+          onClick={() => navigate(homePage)}
         >
           <img
             className="brand-logo"
@@ -390,6 +404,7 @@ export default function App() {
 
         <nav aria-label="Main navigation">
           {pageInfo.map(([name], i) => {
+            if (operator && i !== 1 && i !== 2) return null;
             const Icon = icons[i];
 
             return (
@@ -430,7 +445,7 @@ export default function App() {
         />
       )}
 
-      <div className="main">
+      <div className={session.role === "full" && page === 0 ? "main management-dashboard" : "main"}>
         <header
           className={"topbar" + (scrolled ? " scrolled" : "")}
         >
@@ -451,6 +466,12 @@ export default function App() {
             )}
 
             <strong>{pageInfo[page]?.[0]}</strong>
+          </div>
+          <div className="session-controls">
+            <span>{session.environment === "testing" ? "Testing" : "Live"}</span>
+            <span className="session-user">{session.user}</span>
+            {sessionError && <span role="alert">{sessionError}</span>}
+            <button type="button" onClick={signOut} disabled={signingOut}>Sign out</button>
           </div>
         </header>
 
@@ -526,6 +547,7 @@ export default function App() {
 
                 <Stations
                   key={page}
+                  operator={operator}
                   page={page}
                   rolls={rolls}
                   commit={commit}

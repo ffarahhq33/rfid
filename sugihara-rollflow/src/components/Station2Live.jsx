@@ -3,10 +3,6 @@ import { Radio, Wifi, WifiOff, ScanLine, ChevronDown } from "lucide-react";
 import Station2OpsSummary from "./Station2OpsSummary";
 import "./Station2Live.css";
 
-const API_BASE = (
-  import.meta.env.VITE_API_BASE_URL || ""
-).replace(/\/$/, "");
-
 
 
 function localTime(value) {
@@ -39,13 +35,13 @@ export default function Station2Live() {
 
       try {
         const [d, s, h] = await Promise.all([
-          fetch(`${API_BASE}/api/station2/detections`, {
+          fetch("/api/station2/detections", {
             cache: "no-store"
           }),
-          fetch(`${API_BASE}/api/station2/scans`, {
+          fetch("/api/station2/scans", {
             cache: "no-store"
           }),
-          fetch(`${API_BASE}/api/station2/reader/status`, {
+          fetch("/api/station2/reader/status", {
             cache: "no-store"
           })
         ]);

@@ -2,10 +2,6 @@ import React, { useEffect, useState } from "react";
 import { Wifi, WifiOff } from "lucide-react";
 import "./Station2CurrentTag.css";
 
-const BASE = (
-  import.meta.env.VITE_API_BASE_URL || ""
-).replace(/\/$/, "");
-
 const groups = (epc) =>
   String(epc || "").match(/.{1,4}/g) ?? [];
 
@@ -37,10 +33,10 @@ export default function Station2CurrentTag() {
 
       try {
         const [d, h] = await Promise.all([
-          fetch(`${BASE}/api/station2/detections`, {
+          fetch("/api/station2/detections", {
             cache: "no-store",
           }),
-          fetch(`${BASE}/api/station2/reader/status`, {
+          fetch("/api/station2/reader/status", {
             cache: "no-store",
           }),
         ]);

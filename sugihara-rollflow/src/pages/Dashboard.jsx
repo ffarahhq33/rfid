@@ -9,11 +9,7 @@ import {
 } from "lucide-react";
 import { Card, KPI, Count } from "../components/UI";
 
-const API_BASE = (
-  import.meta.env.VITE_API_BASE_URL || ""
-).replace(/\/$/, "");
-
-const REPORT_API = `${API_BASE}/api/station2/reports/live`;
+const REPORT_API = "/api/station2/reports/live";
 
 const STAGES = [
   "PK Storage",
@@ -161,15 +157,10 @@ export default function Dashboard({ navigate }) {
 
       <div className="overview-banner">
         <div>
-          <h2>
-            Every roll. Every movement.
-            <br />
-            <span>One complete picture.</span>
-          </h2>
+          <h2>Port Klang to Sendayan</h2>
 
           <p>
-            Live material visibility across Port Klang
-            and Sendayan.
+            Track rolls from dispatch through receiving and storage.
           </p>
 
           <button
@@ -201,7 +192,7 @@ export default function Dashboard({ navigate }) {
             </div>
 
             <small>
-              {transit} rolls in transit
+              {transit} {transit === 1 ? "roll" : "rolls"} in transit
             </small>
           </div>
 

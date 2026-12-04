@@ -51,12 +51,8 @@ export default function SystemControlCentre() {
       );
 
       try {
-        const base = (
-          import.meta.env.VITE_API_BASE_URL || ""
-        ).replace(/\/$/, "");
-
         const response = await fetch(
-          `${base}/api/station2/detections`,
+          "/api/station2/detections",
           {
             cache: "no-store",
             signal: controller.signal

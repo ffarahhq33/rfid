@@ -1,0 +1,63 @@
+.sign-in {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: linear-gradient(145deg, #e1ecf7, #f8f9fb 65%);
+}
+
+.sign-in-card {
+  width: min(100%, 27rem);
+  padding: clamp(1.5rem, 6vw, 2.75rem);
+  background: #fff;
+  color: #183456;
+  border: 1px solid #d5e3f1;
+  border-radius: 1.25rem;
+  box-shadow: 0 16px 48px #18345612;
+}
+
+.sign-in-card h1 { margin: 1.25rem 0 .5rem; font-size: 1.65rem; }
+.sign-in-card form { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.sign-in-card label { display: grid; gap: .35rem; font-weight: 600; }
+.sign-in-card input {
+  min-height: 2.75rem;
+  padding: .6rem .75rem;
+  border: 1px solid #809bb7;
+  border-radius: .5rem;
+  background: #fff;
+  color: #183456;
+  font: inherit;
+}
+.sign-in-card button, .session-controls button {
+  border: 1px solid #215289;
+  border-radius: .5rem;
+  background: #215289;
+  color: white;
+  padding: .65rem .85rem;
+  font: inherit;
+  cursor: pointer;
+}
+.session-controls {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  font-size: .85rem;
+}
+.session-controls span { overflow-wrap: anywhere; }
+.sign-in-card [role="alert"], .session-controls [role="alert"] { color: #a32728; }
+.sign-in-help {
+  margin-top: 1.25rem;
+  padding: .8rem 1rem;
+  border: 1px solid #d5e3f1;
+  border-radius: .65rem;
+  background: #f3f7fb;
+  font-size: .85rem;
+}
+.sign-in-help dl { display: grid; gap: .35rem; margin: .5rem 0 0; }
+.sign-in-help dl div { display: grid; grid-template-columns: 5rem 1fr; gap: .4rem; }
+.sign-in-help dt { font-weight: 600; }
+.sign-in-help dd { margin: 0; }
+@media (max-width: 600px) {
+  .session-user { display: none; }
+}

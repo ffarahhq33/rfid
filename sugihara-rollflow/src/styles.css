@@ -226,6 +226,64 @@ button:disabled {
   border-radius: var(--radius-full);
   background: var(--color-accent);
 }
+.sidebar.management-sidebar {
+  background-color: #eaf1f8;
+  background-image:
+    radial-gradient(ellipse at 16% 23%, #d1e3f8 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 72%, #d3e9ee 0%, transparent 54%),
+    linear-gradient(165deg, #f4f8fc, #e6eef8);
+  background-size: 175% 155%, 160% 150%, 100% 100%;
+  animation: management-sidebar-drift 24s ease-in-out infinite alternate;
+}
+
+.main.management-dashboard {
+  min-height: 100dvh;
+  background-color: #edf3fa;
+  background-image:
+    radial-gradient(ellipse at 20% 10%, #cbdff7 0%, transparent 54%),
+    radial-gradient(ellipse at 82% 85%, #d2e9ee 0%, transparent 52%),
+    linear-gradient(160deg, #eff4fb, #f6f8fc);
+  background-size: 175% 155%, 160% 150%, 100% 100%;
+  animation: management-sidebar-drift 7s ease-in-out infinite alternate;
+}
+
+.management-dashboard .topbar {
+  background: rgb(248 251 255 / 92%);
+}
+
+.management-dashboard .overview-banner {
+  background: linear-gradient(120deg, #fff 10%, #f3f8fe 65%, #dbeafa);
+  border: 1px solid #c2d6ec;
+  box-shadow: 0 8px 26px rgb(30 68 108 / 8%);
+}
+
+.management-dashboard .route-visual {
+  padding: clamp(.75rem, 2vw, 1.25rem);
+  background: rgb(255 255 255 / 48%);
+  border: 1px solid #d0e0f1;
+  border-radius: .875rem;
+}
+
+.management-dashboard :is(.kpi, .card) {
+  background: #fff;
+  border-color: #d3e1f0;
+  box-shadow: 0 3px 12px rgb(30 68 108 / 5%);
+}
+
+.management-dashboard .kpi > strong {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes management-sidebar-drift {
+  from { background-position: 0% 0%, 100% 100%, center; }
+  to { background-position: 90% 85%, 5% 15%, center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar.management-sidebar,
+  .main.management-dashboard { animation: none; }
+}
+
 .sidebar-bottom {
   margin-top: auto;
   padding-top: var(--space-6);

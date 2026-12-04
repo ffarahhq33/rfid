@@ -1,9 +1,5 @@
 import React, { useEffect, useState } from "react";
 
-const API_BASE = (
-  import.meta.env.VITE_API_BASE_URL || ""
-).replace(/\/$/, "");
-
 export default function Station2BatchProgress() {
   const [batches, setBatches] = useState([]);
   const [error, setError] = useState("");
@@ -19,7 +15,7 @@ export default function Station2BatchProgress() {
 
       try {
         const response = await fetch(
-          `${API_BASE}/api/station2/batches/overview`,
+          "/api/station2/batches/overview",
           { cache: "no-store" }
         );
 

@@ -1,55 +1,83 @@
 # SUGIHARA RollFlow
 
-React + Vite frontend prototype. No Express, database or reader changes.
+The React app is in `sugihara-rollflow`. Use Node.js 20.19+ or a newer supported release. Run the commands below from the repository root in PowerShell.
 
-## Develop
+## Laptop preview only
 
-Requires Node.js 20.19+ or 22.12+.
+Install the locked dependencies the first time or after a lockfile change.
 
-```sh
-npm install
-npm run dev
-npm run build
+```powershell
+npm --prefix backend ci
+npm --prefix sugihara-rollflow ci
 ```
 
-## Structure
+Build and start the preview.
 
-- `src/main.jsx`: React application entry point
-- `src/App.jsx`: app shell, navigation, session state and dialogs
-- `src/components/UI.jsx`: cards, KPIs, table, search, scanner, loading and dialog components
-- `src/pages/Dashboard.jsx`: operations overview
-- `src/pages/Stations.jsx`: six operational views, reports and settings
-- `src/data/mock.js`: illustrative roll records and page metadata
-- `src/styles.css`: blue theme and responsive layouts
+```powershell
+npm --prefix backend run start:testing
+```
 
-## Demo behavior
+Open [RollFlow Testing](http://127.0.0.1:5175). The server listens on the laptop's loopback address and uses in-memory sample data. A server restart resets the sample data. For frontend-only changes while the preview is running, run `npm --prefix sugihara-rollflow run build -- --mode laptop` and refresh the browser. The ignored `sugihara-rollflow/.env.laptop.local` supplies the test-only credentials shown on the preview sign-in page. Use the standard build command on the AI PC.
 
-Records are in memory and reset on reload. Registration generates a demo Roll ID, validates EPC format, and prevents duplicate active EPC assignments. Dispatch, receipt, production issue, completion and tag release operate on eligible mock records through confirmation dialogs. Release retains roll records and event history, including the former EPC in release events. Reports export filtered CSV. Stock thresholds are configurable for the current session.
+The laptop's ignored `backend/.env.testing.local` configures the local operator and management accounts with `ROLLFLOW_TEST_OPERATOR_USERNAME`, `ROLLFLOW_TEST_OPERATOR_HASH`, `ROLLFLOW_TEST_MANAGEMENT_USERNAME`, and `ROLLFLOW_TEST_MANAGEMENT_HASH`. On the review laptop, sign in as `Sugioperator` or `Sugidigital` using the separately supplied test passwords. A fresh checkout without that file has the sample accounts documented in `backend/auth.js`.
 
-Sample EPCs are displayed beneath each Roll ID. Copy one into the station's scanner field to try a mock operation. All hardware indicators remain disconnected. The snapshot is dated 10 November 2026.
+- Sign in as `Sugioperator`. Check that the sidebar shows only Station 0 Registration and Station 1 PK Storage.
+- Register a sample roll with a new EPC, a model, lot number, length, and location. Open its model card in Station 1 and check that the displayed date matches the Malaysia registration date.
+- Use the pencil button to correct the lot number. Confirm that Roll ID, EPC, and the saved date stay locked.
+- Sign in as `Sugidigital`. Check all station links, the management dashboard, and the Station 1 and Station 4 model pop-ups.
 
-Backend integration must replace demo IDs with server-generated IDs, UUIDs and server-side uniqueness constraints; implement authoritative lifecycle transitions, authentication, concurrent transactions, shipments, receipts, tag assignment histories and audit records. Demo access is not authorization. Transport reference is a visual field in this prototype; full shipment records are not yet implemented. Production reports beyond CSV and detailed user/location/model management remain interface expansion work.
+To test both accounts in the same browser at once, use [127.0.0.1 for the operator](http://127.0.0.1:5175) and [localhost for management](http://localhost:5175). These addresses share the same sample data and keep separate browser sessions.
 
-## Getting started in VS Code
+## Apply an approved revision to the AI PC
 
-1. Extract the ZIP and open the `sugihara-rollflow` folder in VS Code.
-2. Open a terminal in that folder.
-3. Run `npm ci` to install the locked dependencies.
-4. Run `npm run dev` and open the local address printed by Vite.
-5. Use `npm run build` to produce the static production bundle in `dist`.
+The AI PC uses the live PostgreSQL database and RFID readers. Deploy only after the combined revision has been reviewed and explicitly pushed. The laptop preview includes the read-only Station 5 dashboard with sample data.
 
-## Frontend walkthrough
+### 1. Record the current setup and update the checkout
 
-- Register: enter a unique hexadecimal EPC, model, lot, positive length and PK location.
-- Dispatch: copy an available roll's EPC into the scanner input, add the scan, then confirm.
-- Receive: use that same EPC in SDY Receiving and confirm its receiving location.
-- Issue: select “Issue to production” in SDY Storage and scan the received roll.
-- Consume: select “Complete consumption” and scan the issued roll.
-- Release: scan the completed roll in Tag Reset and confirm release.
-- Reuse: register a new roll with the released EPC. Its Roll ID is distinct; the former roll remains in Reports.
+On the AI PC, record the current commit, check for local changes, and securely back up its existing `backend/.env` and service or tunnel configuration. If Git reports local edits, preserve them and resolve any overlap before continuing.
 
-The reusable `Loading` component is supplied for later asynchronous API integration. No loading delay is simulated for synchronous mock data. No backend service or secret environment variables are required.
+```powershell
+git status --short --branch
+git rev-parse HEAD
+git switch main
+git pull --ff-only origin main
+git log -1 --oneline
+npm --prefix backend ci
+npm --prefix sugihara-rollflow ci
+npm --prefix sugihara-rollflow run build
+```
 
-## Colour palette
+Confirm the retrieved commit is the approved revision before restarting the service.
 
-Bright Snow `#F8F9FB`, Alice Blue `#E1ECF7`, Powder Blue `#AECBEB`, Cool Horizon `#83B0E1` and `#71A5DE`. Dark blue text provides readable contrast on the pastel surfaces. Success and pending statuses retain green and amber. Theme overrides are at the end of `src/styles.css`.
+### 2. Configure the live accounts
+
+Merge the settings in [backend/.env.example](backend/.env.example) into the existing AI PC `backend/.env`. Keep its PostgreSQL, RFID token, station enablement, and port settings. Set `ROLLFLOW_ORIGIN` to the public HTTPS origin without a trailing slash. Generate a session secret and hash two separate live passwords on the AI PC.
+
+```powershell
+node -p "require('node:crypto').randomBytes(32).toString('hex')"
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+(Read-Host 'Live operator password' -MaskInput) | node backend/hash-password.js
+(Read-Host 'Live management password' -MaskInput) | node backend/hash-password.js
+```
+
+Save the generated secret as `ROLLFLOW_SESSION_SECRET` and the bcrypt hashes in a single-quoted JSON object.
+
+```dotenv
+ROLLFLOW_USERS_JSON='{"Sugidigital":{"hash":"PASTE_MANAGEMENT_HASH","role":"full"},"Sugioperator":{"hash":"PASTE_OPERATOR_HASH","role":"operator"}}'
+```
+
+The operator role has Station 0 and Station 1 access. The full role has access to all stations. Restart the backend after changing accounts. Sessions are cleared when the service restarts.
+
+### 3. Start the live app and verify it
+
+Use the existing AI PC process manager or service to restart the main Express backend. For a foreground check from the repository root, the start command is:
+
+```powershell
+npm --prefix backend start
+```
+
+Point the existing HTTPS reverse proxy or tunnel on the AI PC to the main Express service, typically `http://127.0.0.1:3101`. Express serves both the React build and station APIs. The proxy must supply `X-Forwarded-Proto: https` for the secure login cookie. Keep the backend port private to the AI PC and authorized reader network. Hardware continues to use its existing token-authenticated routes.
+
+Open the public HTTPS address. Verify that a signed-out inventory request returns 401, the operator only sees Stations 0 and 1, and management can open all deployed stations. Check the Station 1 and 4 inventory against known live records and confirm reader heartbeats. Use an approved test roll if a live registration or movement check is needed.
+
+If verification fails, restore the previous service configuration and serve the recorded previous revision using its matching frontend build. Keep the AI PC environment and its backup private.

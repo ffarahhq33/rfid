@@ -4,6 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "start": "node server.js",
+    "start:testing": "npm --prefix ../sugihara-rollflow run build -- --mode laptop && node testing-server.js",
     "test": "node --test --test-concurrency=1 tests/station2/*.test.js"
   },
   "keywords": [],

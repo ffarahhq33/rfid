@@ -1,9 +1,5 @@
 import React, { useEffect, useState } from "react";
 
-const API_BASE = (
-  import.meta.env.VITE_API_BASE_URL || ""
-).replace(/\/$/, "");
-
 export default function Station2OpsSummary() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
@@ -18,7 +14,7 @@ export default function Station2OpsSummary() {
 
       try {
         const response = await fetch(
-          `${API_BASE}/api/station2/monitor/summary`,
+          "/api/station2/monitor/summary",
           { cache: "no-store" }
         );
 

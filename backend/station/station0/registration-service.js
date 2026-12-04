@@ -8,18 +8,29 @@ class RegistrationError extends Error {
   }
 }
 
+function malaysiaDate(instant = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kuala_Lumpur", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(instant);
+  const date = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${date.year}-${date.month}-${date.day}`;
+}
+
 function validateInput(data = {}) {
   const epc = String(data.epc || "").trim().toUpperCase();
+  if (!/^[A-F0-9]{8,64}$/.test(epc) || epc.length % 2 !== 0) {
+    throw new RegistrationError("INVALID_EPC", "Invalid RFID EPC");
+  }
+  return { epc, ...validateRollDetails(data) };
+}
+
+function validateRollDetails(data = {}) {
   const model = String(data.model_name || "").trim();
   const lot = String(data.lot_no || "").trim();
   const locationCode = String(data.location_code || "PK-ROLL")
     .trim().toUpperCase();
   const length = Number(data.length_m);
   const dob = String(data.date_of_birth || "").trim();
-
-  if (!/^[A-F0-9]{8,64}$/.test(epc) || epc.length % 2 !== 0) {
-    throw new RegistrationError("INVALID_EPC", "Invalid RFID EPC");
-  }
 
   if (!model || model.length > 100) {
     throw new RegistrationError("INVALID_MODEL", "Valid model name is required");
@@ -60,9 +71,40 @@ function validateInput(data = {}) {
   }
 
   return {
-    epc, model, lot, locationCode, length,
+    model, lot, locationCode, length,
     dob: dob || null
   };
+}
+
+const correctionPath = /^\/api\/station0\/registrations\/[A-Za-z0-9-]{1,80}$/;
+
+function validateCorrection(input) {
+  const fields = ["model_name", "lot_no", "length_m", "location_code", "revision"];
+  if (!input || Object.keys(input).some((key) => !fields.includes(key)) ||
+      fields.some((key) => !Object.hasOwn(input, key)) ||
+      typeof input.revision !== "string" || !/^\d{1,10}$/.test(input.revision)) {
+    throw new RegistrationError("INVALID_CORRECTION", "Provide only the editable roll details.");
+  }
+  return validateRollDetails(input);
+}
+
+async function correctStoredRoll(pool, rollCode, input) {
+  const { model, lot, locationCode, length } = validateCorrection(input);
+  const result = await pool.query(`
+    UPDATE rolls AS r
+    SET model_code = $1, lot_no = $2, length_m = $3,
+        current_location_id = location.location_id
+    FROM storage_locations AS location
+    WHERE r.roll_code = $4
+      AND r.xmin::text = $5
+      AND r.current_station = 1 AND r.status = 'PK_STORED'
+      AND location.location_code = $6 AND location.site = 'PK' AND location.active = TRUE
+    RETURNING r.roll_code
+  `, [model, lot || null, length, rollCode, input.revision, locationCode]);
+  if (result.rowCount !== 1) {
+    throw new RegistrationError("CORRECTION_CONFLICT",
+      "This roll changed, left PK Storage, or the selected location is unavailable. Refresh the list and try again.", 409);
+  }
 }
 
 async function registerAndStore(pool, input) {
@@ -170,7 +212,7 @@ async function registerAndStore(pool, input) {
         current_location_id
       )
       VALUES (
-        $1, $2, $3, $4, $5,
+        $1, $2, $3, $4, COALESCE($5::date, (NOW() AT TIME ZONE 'Asia/Kuala_Lumpur')::date),
         'PK_STORED', 1, $6
       )
       RETURNING
@@ -247,6 +289,11 @@ async function registerAndStore(pool, input) {
 }
 
 module.exports = {
+  malaysiaDate,
+  correctionPath,
+  validateCorrection,
+  correctStoredRoll,
+  validateInput,
   registerAndStore,
   RegistrationError
 };

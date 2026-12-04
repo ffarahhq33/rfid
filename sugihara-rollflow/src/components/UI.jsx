@@ -144,7 +144,7 @@ export function Scanner({ value, onChange, onScan, feedback }) {
 }
 // Rows open the roll on click; the Roll ID is a real button so the keyboard
 // can do the same. `pulse` is a Set of Roll IDs to confirm with a green pulse.
-export function Table({ rolls, onSelect, pulse }) {
+export function Table({ rolls, onSelect, pulse, rowAction }) {
   const body = useRef(null);
   const pulseKey = [...(pulse ?? [])].join();
   useEffect(() => {
@@ -166,6 +166,7 @@ export function Table({ rolls, onSelect, pulse }) {
                 <th key={h}>{h}</th>
               ),
             )}
+            {rowAction && <th scope="col">Edit</th>}
           </tr>
         </thead>
         <tbody ref={body}>
@@ -190,6 +191,7 @@ export function Table({ rolls, onSelect, pulse }) {
               <td>
                 <Badge>{r.status}</Badge>
               </td>
+              {rowAction && <td>{rowAction(r)}</td>}
             </tr>
           ))}
         </tbody>

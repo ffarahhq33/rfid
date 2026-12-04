@@ -1,11 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import LiveReports from "../components/LiveReports";
 import SystemControlCentre from "./SystemControlCentre";
-import { Download, Plus } from "lucide-react";
+import Station5Reset from "../components/Station5Reset";
+import { Download, Pencil, Plus } from "lucide-react";
+import RollCorrection from "../components/RollCorrection";
+import { rollModels } from "../data/rollModels";
+import "./PkInventory.css";
 import {
   Card,
   KPI,
   Badge,
+  Dialog,
   Scanner,
   Table,
   SearchBox,
@@ -25,6 +30,7 @@ export default function Stations({
   setThreshold,
   events,
   confirm,
+  operator,
 }) {
   const [query, setQuery] = useState(""),
     [epc, setEpc] = useState(""),
@@ -49,6 +55,8 @@ export default function Stations({
   const [historyRolls, setHistoryRolls] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState("");
+  const [editingRoll, setEditingRoll] = useState(null);
+  const [openPkModel, setOpenPkModel] = useState(null);
 
   async function refreshHistory() {
     setHistoryLoading(true);
@@ -86,6 +94,35 @@ export default function Stations({
     }
   }
 
+  const editAction = (operator || page === 2) ? (roll) => roll.storedInPk && roll.revision && (
+    <button
+      type="button"
+      className="icon-button"
+      aria-label={`Edit roll ${roll.id}`}
+      title="Edit roll details"
+      onClick={(event) => {
+        event.stopPropagation();
+        setOpenPkModel(null);
+        setEditingRoll(roll);
+      }}
+    >
+      <Pencil size={17} aria-hidden="true" />
+    </button>
+  ) : undefined;
+
+  const correctionDialog = editingRoll && (
+    <RollCorrection
+      roll={editingRoll}
+      onClose={() => setEditingRoll(null)}
+      onSaved={() => {
+        setEditingRoll(null);
+        notify(`Roll updated: ${editingRoll.id}`, "success");
+        if (page === 1) refreshHistory();
+        else refreshPkStorage();
+      }}
+    />
+  );
+
   useEffect(() => {
     if (page !== 2) return;
     refreshPkStorage();
@@ -97,6 +134,12 @@ export default function Stations({
     [r.id, r.epc, r.model, r.lot].join(" ").toLowerCase().includes(query.toLowerCase()) &&
     (model === "All models" || r.model === model),
   );
+  const pkModels = [...new Set([...rollModels, ...pkStorageRolls.map((roll) => roll.model)])];
+  const pkGroups = new Map(
+    pkModels.filter((code) => model === "All models" || code === model)
+      .map((code) => [code, []]),
+  );
+  for (const roll of filteredPkStorage) pkGroups.get(roll.model).push(roll);
 
   const [sdyInventory, setSdyInventory] = useState(null);
   const [sdyInventoryError, setSdyInventoryError] = useState("");
@@ -232,6 +275,70 @@ export default function Stations({
       </Card>
     </>
   );
+  function groupInventory(inventory) {
+    const groups = new Map([...new Set([...rollModels, ...inventory.map((roll) => roll.model)])]
+      .filter((code) => model === "All models" || code === model)
+      .map((code) => [code, []]));
+    for (const roll of inventory) {
+      if (groups.has(roll.model) &&
+          [roll.id, roll.epc, roll.model, roll.lot].join(" ").toLowerCase().includes(query.toLowerCase())) {
+        groups.get(roll.model).push(roll);
+      }
+    }
+    return groups;
+  }
+
+  const inventorySite = page === 5 ? "SDY" : "PK";
+  const inventoryGroups = page === 5
+    ? groupInventory(sdyInventory || [])
+    : pkGroups;
+  const inventoryCards = (
+            <div className="pk-model-grid">
+              {[...inventoryGroups].map(([code, modelRolls]) => (
+                <button type="button" className="pk-model-card" key={code} aria-haspopup="dialog" onClick={() => setOpenPkModel(code)}>
+                    <span className="pk-model-name">{code}</span>
+                    <span className="pk-model-count">{modelRolls.length} {modelRolls.length === 1 ? "roll" : "rolls"}</span>
+                </button>
+              ))}
+            </div>
+  );
+  const inventoryDialog = (
+        openPkModel && (
+          <Dialog title={`${openPkModel} · ${inventorySite} inventory`} onClose={() => setOpenPkModel(null)}>
+            <div className="table-scroll pk-model-details">
+                  <table aria-label={`${openPkModel} inventory`}>
+                    <thead>
+                      <tr>
+                        <th scope="col">Roll ID</th>
+                        <th scope="col">Lot number</th>
+                        <th scope="col">Roll DOB</th>
+                        <th scope="col">Length</th>
+                        <th scope="col">Location</th>
+                        <th scope="col">Availability</th>
+                        {editAction && <th scope="col">Edit</th>}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(inventoryGroups.get(openPkModel) || []).map((roll) => (
+                        <tr key={roll.id}>
+                          <td><button type="button" className="text-button mono" onClick={() => { setOpenPkModel(null); select(roll); }}>{roll.id}</button><small className="subtext mono">{roll.epc}</small></td>
+                          <td>{roll.lot}</td>
+                          <td>{roll.dateOfBirth || "Not recorded"}</td>
+                          <td>{roll.length} m</td>
+                          <td>{roll.location}</td>
+                          <td><Badge>{roll.status}</Badge></td>
+                          {editAction && <td>{editAction(roll)}</td>}
+                        </tr>
+                      ))}
+                      {!inventoryGroups.get(openPkModel)?.length && (
+                        <tr><td className="subtle" colSpan={editAction ? 7 : 6}>No matching rolls</td></tr>
+                      )}
+                    </tbody>
+                  </table>
+            </div>
+          </Dialog>
+        )
+  );
   if (page === 1)
     return (
       <>
@@ -321,7 +428,7 @@ export default function Stations({
               <label>
                 Model code
                 <select name="model">
-                  {["D27A", "D38L", "P15B", "D42N"].map((m) => (
+                  {rollModels.map((m) => (
                     <option key={m}>{m}</option>
                   ))}
                 </select>
@@ -389,30 +496,31 @@ export default function Stations({
           ) : historyLoading && historyRolls.length === 0 ? (
             <p className="hint">Loading PostgreSQL registrations...</p>
           ) : (
-            <Table rolls={filteredHistory} onSelect={select} pulse={pulse} />
+            <Table rolls={filteredHistory} onSelect={select} pulse={pulse} rowAction={editAction} />
           )}
         </Card>
+        {correctionDialog}
       </>
     );
   if (page === 2)
     return (
       <>
         <div className="kpi-grid three">
-          <KPI label="Available rolls" value={pkStorageRolls.length} />
+          <KPI label="Available rolls" value={pkStorageRolls.filter((roll) => roll.status === "Available").length} />
           <KPI label="Models in stock" value={new Set(pkStorageRolls.map((r) => r.model)).size} />
           <KPI label="Total available length" value={
-            pkStorageRolls.reduce((sum, r) => sum + r.length, 0).toLocaleString() + " m"
+            pkStorageRolls.reduce((sum, r) => sum + (r.status === "Available" ? r.length : 0), 0).toLocaleString() + " m"
           } />
         </div>
         <Card title="PK roll inventory" subtitle="Live PostgreSQL inventory · Station 1">
           <div className="filters">
             <SearchBox value={query} onChange={setQuery} />
             <select aria-label="Filter model" value={model} onChange={(e) => setModel(e.target.value)}>
-              {["All models", "D27A", "D38L", "P15B", "D42N"].map((m) => (
+              {["All models", ...pkModels].map((m) => (
                 <option key={m}>{m}</option>
               ))}
             </select>
-            <span className="subtle">{filteredPkStorage.length} matching rolls</span>
+            <span className="subtle">{filteredPkStorage.length} matching {filteredPkStorage.length === 1 ? "roll" : "rolls"}</span>
             <button className="secondary" type="button" onClick={refreshPkStorage} disabled={pkStorageLoading}>
               {pkStorageLoading ? "Loading..." : "Refresh"}
             </button>
@@ -422,9 +530,11 @@ export default function Stations({
           ) : pkStorageLoading && pkStorageRolls.length === 0 ? (
             <p className="hint">Loading PostgreSQL inventory...</p>
           ) : (
-            <Table rolls={filteredPkStorage} onSelect={select} pulse={pulse} />
+            inventoryCards
           )}
         </Card>
+        {inventoryDialog}
+        {correctionDialog}
       </>
     );
   // Station 2 uses the live PostgreSQL DispatchQueue
@@ -506,52 +616,15 @@ export default function Stations({
         </div>
         {tab === "Inventory" ? (
           <>
-            <div className="kanban">
-              {["D27A", "D38L", "P15B", "D42N"].map((m) => {
-                const count = sdyInventory?.filter((r) => r.model === m).length ?? 0;
-                return (
-                  <Card
-                    key={m}
-                    title={m}
-                    action={
-                      count < threshold ? <Badge>Low stock</Badge> : undefined
-                    }
-                  >
-                    <strong className="stock-number">
-                      <Count value={count} />
-                      <small> rolls</small>
-                    </strong>
-                    <div className="stock-track">
-                      <i
-                        style={{
-                          width: Math.min((count / threshold) * 100, 100) + "%",
-                        }}
-                      />
-                    </div>
-                    <p className="subtle">
-                      Minimum {threshold} rolls
-                    </p>
-                  </Card>
-                );
-              })}
-            </div>
             <Card title="SDY inventory">
               {controls}
               {sdyInventoryError ? (
                 <p className="hint" role="alert">{sdyInventoryError}</p>
               ) : sdyInventory === null ? (
                 <p className="hint">Loading SDY storage…</p>
-              ) : (
-                <Table
-                  rolls={sdyInventory.filter((r) =>
-                    [r.id, r.epc, r.model, r.lot].join(" ").toLowerCase().includes(query.toLowerCase()) &&
-                    (model === "All models" || r.model === model)
-                  )}
-                  onSelect={select}
-                  pulse={pulse}
-                />
-              )}
+              ) : inventoryCards}
             </Card>
+            {inventoryDialog}
           </>
         ) : (
           <>
@@ -592,33 +665,7 @@ export default function Stations({
         )}
       </>
     );
-  if (page === 6)
-    return (
-      <>
-        {batch(
-          "Tag release",
-          "Only consumed rolls qualify. Permanent roll records and events are retained.",
-          "Release tags for reuse",
-          () =>
-            update(
-              selected,
-              { status: "Released", epc: "" },
-              "RFID tag released",
-            ),
-          ["Completed"],
-        )}
-        <Card
-          title="Eligible completed rolls"
-          subtitle="Software assignment release only · physical readers are disconnected"
-        >
-          <Table
-            rolls={rolls.filter((r) => r.status === "Completed")}
-            onSelect={select}
-            pulse={pulse}
-          />
-        </Card>
-      </>
-    );
+  if (page === 6) return <Station5Reset />;
   if (page === 7) {
     return <LiveReports />;
   }

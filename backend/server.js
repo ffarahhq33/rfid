@@ -1,19 +1,25 @@
 
-require("dotenv").config();
+const fs = require("node:fs");
+const path = require("node:path");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const express = require("express");
-const cors = require("cors");
+const { installAuth } = require("./auth");
 const pool = require("./config/db");
 const { startStorageWorker } = require("./station/station4/storage");
 
 const app = express();
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 3101;
+const frontend = path.join(__dirname, "../sugihara-rollflow/dist");
+if (!fs.existsSync(path.join(frontend, "index.html"))) {
+  throw new Error("Build the React app before starting the live server.");
+}
 
 // ========================================
 // MIDDLEWARE
 // ========================================
-app.use(cors());
 app.use(express.json());
+installAuth(app, false);
 
 app.use(
   "/api/device-health",
@@ -43,6 +49,7 @@ app.use("/api/station2", station2Routes);
 const station3Routes = require("./station/station3/routes");
 app.use("/api/station3", station3Routes);
 app.use("/api/station4", require("./station/station4/routes"));
+app.use("/api/station5", require("./station/station5/dashboard-routes")(pool));
 
 
 // ========================================
@@ -83,6 +90,9 @@ app.get("/api/database/test", async (req, res) => {
     });
   }
 });
+
+app.use("/api", (_req, res) => res.status(404).json({ message: "API route not found." }));
+app.use(express.static(frontend));
 
 // ========================================
 // START MAIN BACKEND
