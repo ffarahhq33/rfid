@@ -107,7 +107,7 @@ export async function loadStation1Inventory() {
   if (!response.ok || !result?.success || !Array.isArray(result.rolls)) {
     throw new Error(result?.message || `PK storage request failed: HTTP ${response.status}`);
   }
-  return result.rolls.map((roll) => ({
+  const rolls = result.rolls.map((roll) => ({
     id: roll.roll_code || roll.roll_id,
     epc: roll.epc,
     model: roll.model_code,
@@ -122,6 +122,17 @@ export async function loadStation1Inventory() {
     currentStation: roll.current_station,
     registeredAt: roll.registered_at,
   }));
+  const stationRolls = (result.stationRolls || []).map((roll) => ({
+    id: roll.roll_code,
+    currentStation: Number(roll.current_station),
+    model: roll.model_code,
+    lot: roll.lot_no || "—",
+    length: Number(roll.length_m),
+    dateOfBirth: roll.date_of_birth || "",
+    location: roll.storage_location || "—",
+    status: roll.status === "IN_TRANSIT" ? "In transit" : "Received",
+  }));
+  return { rolls, stationRolls };
 }
 
 export async function loadStation4Inventory() {

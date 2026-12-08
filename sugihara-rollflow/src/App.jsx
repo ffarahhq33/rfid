@@ -71,6 +71,7 @@ let eventKey = 0;
 
 export default function App({ session, signOut, signingOut, sessionError }) {
   const operator = session.role === "operator";
+  const storageLabel = operator ? "Storage" : null;
   const homePage = operator ? 1 : 0;
   const [page, setPage] = useState(() => {
     const requested = Number.parseInt(location.hash.slice(1), 10);
@@ -422,7 +423,7 @@ export default function App({ session, signOut, signingOut, sessionError }) {
                   onClick={() => navigate(i)}
                 >
                   <Icon size={18} />
-                  <span>{name}</span>
+                  <span>{i === 2 && storageLabel ? storageLabel : name}</span>
 
                   {i >= 1 && i <= 6 && (
                     <small className="nav-number">
@@ -465,7 +466,7 @@ export default function App({ session, signOut, signingOut, sessionError }) {
               </>
             )}
 
-            <strong>{pageInfo[page]?.[0]}</strong>
+            <strong>{page === 2 && storageLabel ? storageLabel : pageInfo[page]?.[0]}</strong>
           </div>
           <div className="session-controls">
             <span>{session.environment === "testing" ? "Testing" : "Live"}</span>
@@ -479,7 +480,7 @@ export default function App({ session, signOut, signingOut, sessionError }) {
           <div className="page-view" key={page}>
             <div className="page-heading">
               <div>
-                <h1>{pageInfo[page]?.[1]}</h1>
+                <h1>{page === 2 && storageLabel ? storageLabel : pageInfo[page]?.[1]}</h1>
                 <p>{pageInfo[page]?.[2]}</p>
               </div>
 

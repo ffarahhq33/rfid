@@ -3,6 +3,7 @@
 node_modules/
 
 # Environment and credentials
+README.local.md
 .env
 .env.*
 !.env.example

@@ -1,22 +1,108 @@
-.sign-in {
+main.sign-in {
   min-height: 100dvh;
+  max-width: none;
+  padding: 0;
   display: grid;
-  place-items: center;
-  padding: 1.25rem;
-  background: linear-gradient(145deg, #e1ecf7, #f8f9fb 65%);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  background: #f3f7fc;
 }
+
+.sign-in-brand {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: start;
+  gap: 2rem;
+  padding: clamp(2rem, 5vw, 5rem);
+  color: #183456;
+  background:
+    radial-gradient(ellipse at 18% 16%, #f4faff 5%, transparent 58%),
+    radial-gradient(ellipse at 80% 25%, #a9caed 0%, transparent 62%),
+    linear-gradient(145deg, #e5f0fb, #b9d2ee);
+  background-size: 170% 150%, 160% 150%, 100% 100%;
+  animation: sign-in-gradient 8s ease-in-out infinite alternate;
+}
+.sign-in-brand::before,
+.sign-in-brand::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: 170%;
+  height: 42%;
+  left: -25%;
+  bottom: -18%;
+  border-radius: 48% 52% 0 0 / 50% 45% 0 0;
+  background: rgb(104 160 218 / 23%);
+  transform: rotate(-13deg);
+  animation: sign-in-wave 5s ease-in-out infinite;
+}
+.sign-in-brand::after {
+  bottom: -23%;
+  background: rgb(237 249 255 / 48%);
+  animation-duration: 7s;
+  animation-delay: -2s;
+}
+@keyframes sign-in-gradient {
+  from { background-position: 0% 0%, 100% 10%, center; }
+  to { background-position: 95% 70%, 0% 95%, center; }
+}
+@keyframes sign-in-wave {
+  0%, 100% { transform: translate(-10%, 5%) rotate(-12deg); }
+  50% { transform: translate(10%, -16%) rotate(7deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sign-in-brand,
+  .sign-in-brand::before, .sign-in-brand::after { animation: none; }
+}
+.sign-in-brand img { object-fit: contain; }
+.sign-in-brand-badge {
+  display: flex;
+  gap: .7rem;
+  align-items: center;
+  padding: .55rem .9rem .55rem .55rem;
+  border-radius: .8rem;
+  background: #f6faff;
+  color: #183456;
+}
+.sign-in-brand-badge span { display: grid; line-height: 1.25; }
+.sign-in-brand-badge small { color: #405d7b; }
+.sign-in-brand-content { align-self: center; }
+.sign-in-brand-name {
+  margin: 0 0 .8rem;
+  font-size: clamp(2.5rem, 5.2vw, 5.5rem);
+  font-weight: 750;
+  letter-spacing: -.045em;
+  line-height: 1.08;
+}
+.sign-in-brand-description { color: #345678; max-width: 39ch; }
+.sign-in-brand-content ul { display: grid; gap: .7rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.sign-in-brand-content li { display: flex; align-items: center; gap: .65rem; }
+.sign-in-brand-content li svg { flex: none; width: 18px; height: 18px; color: #315e8c; }
+.sign-in-brand-footer { color: #345678; }
 
 .sign-in-card {
-  width: min(100%, 27rem);
-  padding: clamp(1.5rem, 6vw, 2.75rem);
-  background: #fff;
+  width: min(100%, 34rem);
+  align-self: center;
+  justify-self: center;
+  padding: clamp(1.5rem, 5vw, 3rem);
   color: #183456;
-  border: 1px solid #d5e3f1;
-  border-radius: 1.25rem;
-  box-shadow: 0 16px 48px #18345612;
 }
 
-.sign-in-card h1 { margin: 1.25rem 0 .5rem; font-size: 1.65rem; }
+.sign-in-heading { display: flex; gap: .85rem; align-items: center; margin-bottom: .75rem; }
+.sign-in-card h1 { font-size: clamp(1.45rem, 3vw, 2.15rem); }
+.sign-in-lock {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: .85rem;
+  color: #215289;
+  background: #dceafb;
+}
 .sign-in-card form { display: grid; gap: 1rem; margin-top: 1.5rem; }
 .sign-in-card label { display: grid; gap: .35rem; font-weight: 600; }
 .sign-in-card input {
@@ -28,7 +114,32 @@
   color: #183456;
   font: inherit;
 }
-.sign-in-card button, .session-controls button {
+.sign-in-password { display: grid; gap: .35rem; }
+.sign-in-password > div { position: relative; }
+.sign-in-password input { width: 100%; padding-right: 3rem; }
+.sign-in-card .sign-in-reveal {
+  position: absolute;
+  inset: 50% .25rem auto auto;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.25rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  color: #215289;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.sign-in-card .sign-in-reveal:hover:not(:disabled),
+.sign-in-card .sign-in-reveal:active:not(:disabled) {
+  background: #e1ecf7;
+  box-shadow: none;
+  transform: none;
+}
+.sign-in-card .sign-in-submit, .session-controls button {
   border: 1px solid #215289;
   border-radius: .5rem;
   background: #215289;
@@ -37,6 +148,8 @@
   font: inherit;
   cursor: pointer;
 }
+.sign-in-card .sign-in-submit { display: flex; justify-content: center; align-items: center; gap: .6rem; min-height: 2.95rem; font-weight: 650; }
+.sign-in-card .sign-in-submit:hover:not(:disabled) { background: #193e68; }
 .session-controls {
   margin-left: auto;
   display: flex;
@@ -55,9 +168,18 @@
   font-size: .85rem;
 }
 .sign-in-help dl { display: grid; gap: .35rem; margin: .5rem 0 0; }
-.sign-in-help dl div { display: grid; grid-template-columns: 5rem 1fr; gap: .4rem; }
+.sign-in-help dl div { display: grid; grid-template-columns: 6rem 1fr; gap: .4rem; overflow-wrap: anywhere; }
 .sign-in-help dt { font-weight: 600; }
 .sign-in-help dd { margin: 0; }
 @media (max-width: 600px) {
   .session-user { display: none; }
+}
+@media (max-width: 700px) {
+  main.sign-in { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .sign-in-brand { gap: 1rem; grid-template-rows: auto auto; padding: 1.35rem 1.5rem; }
+  .sign-in-brand img { width: 46px; height: 46px; }
+  .sign-in-brand-name { margin-bottom: .4rem; font-size: 2rem; }
+  .sign-in-brand-name br { display: none; }
+  .sign-in-brand-content ul, .sign-in-brand-footer { display: none; }
+  .sign-in-brand-description { max-width: none; }
 }

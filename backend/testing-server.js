@@ -59,7 +59,12 @@ const reads = {
   "/station0/status": () => ({ station: 0, status: "ONLINE" }),
   "/station0/reader/latest": () => ({ scan: null }),
   "/station0/registrations": () => ({ rolls }),
-  "/station1/inventory": () => ({ rolls: pick("PK_STORED") }),
+  "/station1/inventory": () => {
+    return {
+      rolls: pick("PK_STORED"),
+      stationRolls: pick("IN_TRANSIT").map(({ epc, ...roll }) => ({ ...roll, current_station: 2 })),
+    };
+  },
   "/station2/queue": () => ({
     queue: { waiting: queueRows("PK_STORED", "Available"), loading: [],
       dispatched: queueRows("IN_TRANSIT", "In Transit") },

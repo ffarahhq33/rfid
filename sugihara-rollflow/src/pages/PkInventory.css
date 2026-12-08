@@ -35,3 +35,17 @@
 .pk-model-details td:nth-child(2) { overflow-wrap: anywhere; }
 .pk-model-details td:nth-child(3) { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pk-model-details tr:last-child td { border-bottom: 0; }
+
+.pk-station-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pk-station-panel { background: #fff; }
+.pk-station-panel > header { padding: 1rem; text-align: center; background: #f1f6fb; }
+.pk-station-panel h3 { margin: 0; font-size: .95rem; color: #183456; }
+.pk-station-panel header p { margin: .35rem 0 0; color: #405a76; }
+.pk-station-panel header strong { font-size: 1.6rem; color: #183456; }
+.pk-station-panel table { min-width: 0; }
+.pk-station-panel :is(th, td):last-child { text-align: right; }
+.pk-station-panel td[colspan] { text-align: left; }
+.pk-station-panel tr:last-child td { border-bottom: 0; }
+@media (max-width: 850px) {
+  .pk-station-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+}

@@ -19,7 +19,7 @@ function requireDashboardToken(req, res, next) {
 
 router.get("/inventory", requireDashboardToken, async (_req, res) => {
   try {
-    const result = await pool.query(`
+    const [result, otherStations] = await Promise.all([pool.query(`
       SELECT
           r.roll_id,
           r.roll_code,
@@ -53,8 +53,17 @@ router.get("/inventory", requireDashboardToken, async (_req, res) => {
       WHERE r.current_station = 1
         AND r.status = 'PK_STORED'
       ORDER BY r.registered_at DESC NULLS LAST, r.roll_id DESC
-    `);
-    return res.json({ success: true, rolls: result.rows, total: result.rowCount });
+    `), pool.query(`
+      SELECT r.roll_code, r.current_station, r.model_code, r.lot_no,
+             r.length_m, r.date_of_birth::text AS date_of_birth, r.status,
+             sl.location_code AS storage_location
+      FROM rolls r
+      LEFT JOIN storage_locations sl ON sl.location_id = r.current_location_id
+      WHERE (r.current_station = 2 AND r.status = 'IN_TRANSIT')
+         OR (r.current_station = 3 AND r.status = 'SDY_RECEIVED')
+      ORDER BY r.roll_code
+    `)]);
+    return res.json({ success: true, rolls: result.rows, total: result.rowCount, stationRolls: otherStations.rows });
   } catch (error) {
     console.error('[STATION 1 INVENTORY]', error);
     return res.status(500).json({ success: false, message: 'Could not load PK storage inventory' });

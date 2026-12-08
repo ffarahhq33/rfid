@@ -78,6 +78,7 @@ export default function Stations({
 
   // Station 1 is reader-free: pull inventory from PostgreSQL.
   const [pkStorageRolls, setPkStorageRolls] = useState([]);
+  const [otherStationRolls, setOtherStationRolls] = useState([]);
   const [pkStorageLoading, setPkStorageLoading] = useState(false);
   const [pkStorageError, setPkStorageError] = useState("");
 
@@ -85,7 +86,9 @@ export default function Stations({
     setPkStorageLoading(true);
     setPkStorageError("");
     try {
-      setPkStorageRolls(await loadStation1Inventory());
+      const { rolls, stationRolls } = await loadStation1Inventory();
+      setPkStorageRolls(rolls);
+      setOtherStationRolls(stationRolls);
     } catch (error) {
       setPkStorageError(error instanceof Error ? error.message : String(error));
     } finally {
@@ -338,14 +341,20 @@ export default function Stations({
     return groups;
   }
 
-  const inventorySite = page === 5 ? "SDY" : "PK";
   const inventoryGroups = page === 5
     ? groupInventory(sdyInventory || [])
     : pkGroups;
+  const otherStationGroups = new Map([2, 3].map((station) => [
+    station, groupInventory(otherStationRolls.filter((roll) => roll.currentStation === station)),
+  ]));
+  const dialogStation = openPkModel?.station;
+  const dialogModel = openPkModel?.model;
+  const dialogRows = (otherStationGroups.get(dialogStation) || inventoryGroups).get(dialogModel) || [];
+  const dialogEditAction = dialogStation === 1 ? editAction : undefined;
   const inventoryCards = (
             <div className="pk-model-grid">
               {[...inventoryGroups].map(([code, modelRolls]) => (
-                <button type="button" className="pk-model-card" key={code} aria-haspopup="dialog" onClick={() => setOpenPkModel(code)}>
+                <button type="button" className="pk-model-card" key={code} aria-haspopup="dialog" onClick={() => setOpenPkModel({ model: code, station: page === 5 ? 4 : 1 })}>
                     <span className="pk-model-name">{code}</span>
                     <span className="pk-model-count">{modelRolls.length} {modelRolls.length === 1 ? "roll" : "rolls"}</span>
                 </button>
@@ -354,9 +363,9 @@ export default function Stations({
   );
   const inventoryDialog = (
         openPkModel && (
-          <Dialog title={`${openPkModel} · ${inventorySite} inventory`} onClose={() => setOpenPkModel(null)}>
+          <Dialog title={`${dialogModel} · Station ${dialogStation}`} onClose={() => setOpenPkModel(null)}>
             <div className="table-scroll pk-model-details">
-                  <table aria-label={`${openPkModel} inventory`}>
+                  <table aria-label={`${dialogModel} inventory`}>
                     <thead>
                       <tr>
                         <th scope="col">Roll ID</th>
@@ -364,12 +373,12 @@ export default function Stations({
                         <th scope="col">Roll DOB</th>
                         <th scope="col">Length</th>
                         <th scope="col">Location</th>
-                        <th scope="col">Availability</th>
-                        {editAction && <th scope="col">Edit</th>}
+                        <th scope="col">{dialogStation === 2 || dialogStation === 3 ? "Status" : "Availability"}</th>
+                        {dialogEditAction && <th scope="col">Edit</th>}
                       </tr>
                     </thead>
                     <tbody>
-                      {(inventoryGroups.get(openPkModel) || []).map((roll) => (
+                      {dialogRows.map((roll) => (
                         <tr key={roll.id}>
                           <td><button type="button" className="text-button mono" onClick={() => { setOpenPkModel(null); select(roll); }}>{roll.id}</button><small className="subtext mono">{roll.epc}</small></td>
                           <td>{roll.lot}</td>
@@ -377,11 +386,11 @@ export default function Stations({
                           <td>{roll.length} m</td>
                           <td>{roll.location}</td>
                           <td><Badge>{roll.status}</Badge></td>
-                          {editAction && <td>{editAction(roll)}</td>}
+                          {dialogEditAction && <td>{dialogEditAction(roll)}</td>}
                         </tr>
                       ))}
-                      {!inventoryGroups.get(openPkModel)?.length && (
-                        <tr><td className="subtle" colSpan={editAction ? 7 : 6}>No matching rolls</td></tr>
+                      {!dialogRows.length && (
+                        <tr><td className="subtle" colSpan={dialogEditAction ? 7 : 6}>No matching rolls</td></tr>
                       )}
                     </tbody>
                   </table>
@@ -555,14 +564,16 @@ export default function Stations({
   if (page === 2)
     return (
       <>
-        <div className="kpi-grid three">
-          <KPI label="Available rolls" value={pkStorageRolls.filter((roll) => roll.status === "Available").length} />
-          <KPI label="Models in stock" value={new Set(pkStorageRolls.map((r) => r.model)).size} />
-          <KPI label="Total available length" value={
-            pkStorageRolls.reduce((sum, r) => sum + (r.status === "Available" ? r.length : 0), 0).toLocaleString() + " m"
-          } />
-        </div>
-        <Card title="PK roll inventory" subtitle="Live PostgreSQL inventory · Station 1">
+        {!operator && (
+          <div className="kpi-grid three">
+            <KPI label="Available rolls" value={pkStorageRolls.filter((roll) => roll.status === "Available").length} />
+            <KPI label="Models in stock" value={new Set(pkStorageRolls.map((roll) => roll.model)).size} />
+            <KPI label="Total available length" value={
+              pkStorageRolls.reduce((sum, roll) => sum + (roll.status === "Available" ? roll.length : 0), 0).toLocaleString() + " m"
+            } />
+          </div>
+        )}
+        <Card title="PK roll inventory">
           <div className="filters">
             <SearchBox value={query} onChange={setQuery} />
             <select aria-label="Filter model" value={model} onChange={(e) => setModel(e.target.value)}>
@@ -579,8 +590,37 @@ export default function Stations({
             <p className="hint" role="alert">Cannot load PK storage: {pkStorageError}</p>
           ) : pkStorageLoading && pkStorageRolls.length === 0 ? (
             <p className="hint">Loading PostgreSQL inventory...</p>
-          ) : (
+          ) : !operator ? (
             inventoryCards
+          ) : (
+            <div className="pk-model-grid pk-station-grid">
+              {["PK Storage", "PK Dispatch", "SDY Receiving"].map((name, index) => {
+                const station = index + 1;
+                const groups = station === 1 ? pkGroups : otherStationGroups.get(station);
+                const rows = [...groups].map(([model, rolls]) => ({ model, count: rolls.length }));
+                const total = rows.reduce((sum, row) => sum + row.count, 0);
+                return (
+                  <section className="pk-model-card pk-station-panel" key={station}>
+                    <header>
+                      <h3>Station {station} · {name}</h3>
+                      <p><strong>{total}</strong> {total === 1 ? "roll" : "rolls"}</p>
+                    </header>
+                    <table aria-label={`Station ${station} rolls by model`}>
+                      <thead><tr><th scope="col">Model</th><th scope="col">Rolls</th></tr></thead>
+                      <tbody>
+                        {rows.map((row) => (
+                          <tr key={row.model}>
+                            <td><button type="button" className="text-button" aria-haspopup="dialog" onClick={() => setOpenPkModel({ model: row.model, station })}>{row.model}</button></td>
+                            <td>{row.count}</td>
+                          </tr>
+                        ))}
+                        {!rows.length && <tr><td colSpan={2}>No rolls at this station</td></tr>}
+                      </tbody>
+                    </table>
+                  </section>
+                );
+              })}
+            </div>
           )}
         </Card>
         {inventoryDialog}

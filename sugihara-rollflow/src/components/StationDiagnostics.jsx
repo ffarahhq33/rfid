@@ -113,7 +113,7 @@ function StationData({ station }) {
 
         if (station === 1) {
           result = {
-            rolls: await loadStation1Inventory()
+            rolls: (await loadStation1Inventory()).rolls
           };
         }
 
