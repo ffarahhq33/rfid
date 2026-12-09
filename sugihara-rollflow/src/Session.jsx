@@ -123,11 +123,11 @@ export default function Session() {
           <aside className="sign-in-help" aria-label="Operator sign-in help">
             <strong>Laptop preview accounts</strong>
             <dl>
-              <div><dt>Operator</dt><dd>Sugioperator</dd></div>
+              <div><dt>Operator</dt><dd>{import.meta.env.VITE_LAPTOP_OPERATOR_USERNAME || "operator"}</dd></div>
               <div><dt>Password</dt><dd>{import.meta.env.VITE_LAPTOP_OPERATOR_PASSWORD}</dd></div>
               {import.meta.env.VITE_LAPTOP_MANAGEMENT_PASSWORD && (
                 <>
-                  <div><dt>Management</dt><dd>Sugidigital</dd></div>
+                  <div><dt>Management</dt><dd>{import.meta.env.VITE_LAPTOP_MANAGEMENT_USERNAME || "admin"}</dd></div>
                   <div><dt>Password</dt><dd>{import.meta.env.VITE_LAPTOP_MANAGEMENT_PASSWORD}</dd></div>
                 </>
               )}

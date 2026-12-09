@@ -68,6 +68,8 @@ ROLLFLOW_USERS_JSON='{"Sugidigital":{"hash":"PASTE_MANAGEMENT_HASH","role":"full
 
 The operator role has Station 0 and Station 1 access. The full role has access to all stations. Restart the backend after changing accounts. Sessions are cleared when the service restarts.
 
+Only the full-access `admin` account can add accounts in **Settings → Admin → User accounts**. New users can sign in immediately. The backend stores their password hashes in `backend/.env.managed-live.json` on the AI PC and `backend/.env.managed-testing.json` on the laptop. These files are ignored by Git. The live service account needs write access to the account file's directory, and the live account file should be backed up with `backend/.env`. Set `ROLLFLOW_MANAGED_ACCOUNTS_FILE` to an absolute path in a private writable directory if the application directory is read-only.
+
 ### Live sign-in
 
 Open [RollFlow](https://rfid-roll.sugidigital.org) and use the password supplied for your account.

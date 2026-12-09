@@ -31,6 +31,7 @@ export default function Stations({
   events,
   confirm,
   operator,
+  canManageAccounts,
 }) {
   const [query, setQuery] = useState(""),
     [epc, setEpc] = useState(""),
@@ -282,7 +283,7 @@ export default function Stations({
         value={model}
         onChange={(e) => setModel(e.target.value)}
       >
-        {["All models", "D27A", "D38L", "P15B", "D42N"].map((m) => (
+        {["All models", ...rollModels].map((m) => (
           <option key={m}>{m}</option>
         ))}
       </select>
@@ -486,7 +487,8 @@ export default function Stations({
               </label>
               <label>
                 Model code
-                <select name="model">
+                <select name="model" defaultValue="" required>
+                  <option value="" disabled>Select a model</option>
                   {rollModels.map((m) => (
                     <option key={m}>{m}</option>
                   ))}
@@ -534,7 +536,7 @@ export default function Stations({
               value={model}
               onChange={(e) => setModel(e.target.value)}
             >
-              {["All models", "D27A", "D38L", "P15B", "D42N"].map((m) => (
+              {["All models", ...rollModels].map((m) => (
                 <option key={m}>{m}</option>
               ))}
             </select>
@@ -602,7 +604,10 @@ export default function Stations({
                 return (
                   <section className="pk-model-card pk-station-panel" key={station}>
                     <header>
-                      <h3>Station {station} · {name}</h3>
+                      <h3>
+                        <span>Station {station}</span>{" "}
+                        <span>{name}</span>
+                      </h3>
                       <p><strong>{total}</strong> {total === 1 ? "roll" : "rolls"}</p>
                     </header>
                     <table aria-label={`Station ${station} rolls by model`}>
@@ -793,5 +798,5 @@ export default function Stations({
   if (page === 7) {
     return <LiveReports />;
   }
-  return <SystemControlCentre />;
+  return <SystemControlCentre canManageAccounts={canManageAccounts} />;
 }

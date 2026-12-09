@@ -11,6 +11,7 @@ import DeviceMonitoring from "../components/DeviceMonitoring";
 import InfrastructureMonitoring from "../components/InfrastructureMonitoring";
 import StationDiagnostics from "../components/StationDiagnostics";
 import TrialReset from "../components/TrialReset";
+import AccountManagement from "../components/AccountManagement";
 import { Card } from "../components/UI";
 
 const tabs = [
@@ -30,7 +31,7 @@ function InfoRow({ label, value }) {
   );
 }
 
-export default function SystemControlCentre() {
+export default function SystemControlCentre({ canManageAccounts }) {
   const [activeTab, setActiveTab] = useState("overview");
   const [selectedStation, setSelectedStation] = useState(2);
 
@@ -205,6 +206,7 @@ export default function SystemControlCentre() {
           </div>
         )}
 
+        {activeTab === "admin" && canManageAccounts && <AccountManagement />}
         {activeTab === "admin" && (
           <Card
             title="Administrative operations"

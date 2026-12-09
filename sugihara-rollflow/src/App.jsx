@@ -549,6 +549,7 @@ export default function App({ session, signOut, signingOut, sessionError }) {
                 <Stations
                   key={page}
                   operator={operator}
+                  canManageAccounts={session.user === "admin" && session.role === "full"}
                   page={page}
                   rolls={rolls}
                   commit={commit}

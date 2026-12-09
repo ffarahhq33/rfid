@@ -13,7 +13,7 @@
   border-radius: .75rem;
 }
 
-.pk-model-grid > .pk-model-card {
+.pk-model-grid > button.pk-model-card {
   display: grid;
   align-content: center;
   justify-items: center;
@@ -26,8 +26,8 @@
   box-shadow: none;
 }
 
-.pk-model-grid > .pk-model-card:hover { background: #e1ecf7; box-shadow: none; }
-.pk-model-grid > .pk-model-card:focus-visible { outline: 2px solid #215289; outline-offset: -2px; }
+.pk-model-grid > button.pk-model-card:hover { background: #e1ecf7; box-shadow: none; }
+.pk-model-grid > button.pk-model-card:focus-visible { outline: 2px solid #215289; outline-offset: -2px; }
 .pk-model-name { font-size: 1.3rem; font-weight: 700; overflow-wrap: anywhere; }
 .pk-model-count { font-size: 1rem; color: #405a76; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .modal:has(.pk-model-details) { width: 54rem; }
@@ -37,9 +37,35 @@
 .pk-model-details tr:last-child td { border-bottom: 0; }
 
 .pk-station-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.pk-station-panel { background: #fff; }
-.pk-station-panel > header { padding: 1rem; text-align: center; background: #f1f6fb; }
-.pk-station-panel h3 { margin: 0; font-size: .95rem; color: #183456; }
+.pk-station-panel { padding: 1rem; background: #f1f6fb; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pk-station-panel {
+    transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+  }
+  .pk-station-panel:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgb(24 52 86 / 12%);
+  }
+}
+.pk-station-panel > header { padding: .25rem 0 1rem; text-align: center; }
+.pk-station-panel h3 {
+  display: grid;
+  justify-items: center;
+  gap: .3rem;
+  margin: 0;
+  font-size: .85rem;
+  font-weight: 600;
+  color: #405a76;
+}
+.pk-station-panel h3 span:first-child {
+  padding: .2rem .65rem;
+  border-radius: .55rem;
+  background: #dbeafa;
+  color: #183456;
+  font-size: 1.25rem;
+  font-weight: 750;
+  line-height: 1.25;
+}
 .pk-station-panel header p { margin: .35rem 0 0; color: #405a76; }
 .pk-station-panel header strong { font-size: 1.6rem; color: #183456; }
 .pk-station-panel table { min-width: 0; }

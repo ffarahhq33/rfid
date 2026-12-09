@@ -1,5 +1,5 @@
 const { randomBytes } = require("node:crypto");
-const { existsSync, readFileSync } = require("node:fs");
+const { existsSync, readFileSync, renameSync, unlinkSync, writeFileSync } = require("node:fs");
 const path = require("node:path");
 const bcrypt = require("bcryptjs");
 const session = require("express-session");
@@ -46,6 +46,15 @@ function installAuth(app, testing) {
   const accounts = new Map(Object.entries(configured).map(([user, value]) => [
     user, typeof value === "string" ? { hash: value, role: "full" } : value,
   ]));
+  const accountsFile = process.env.ROLLFLOW_MANAGED_ACCOUNTS_FILE ||
+    path.join(__dirname, testing ? ".env.managed-testing.json" : ".env.managed-live.json");
+  const managedAccounts = new Map(Object.entries(
+    existsSync(accountsFile) ? JSON.parse(readFileSync(accountsFile, "utf8")) : {},
+  ));
+  for (const [username, account] of managedAccounts) {
+    if (accounts.has(username)) throw new Error(`Duplicate configured RollFlow account: ${username}`);
+    accounts.set(username, account);
+  }
   const secret = testing ? randomBytes(32).toString("hex") : process.env.ROLLFLOW_SESSION_SECRET;
   if (!secret || secret.length < 32 || !accounts.size ||
       [...accounts].some(([user, account]) => !user.trim() ||
@@ -83,6 +92,7 @@ function installAuth(app, testing) {
   }, windowMs).unref();
   const dummyHash = bcrypt.hashSync(randomBytes(24).toString("hex"), 12);
   const roleFor = (req) => accounts.get(req.session.user)?.role || null;
+  const isAccountAdmin = (req) => req.session.user === "admin" && roleFor(req) === "full";
 
   app.get("/api/auth/session", (req, res) => {
     const role = roleFor(req);
@@ -144,6 +154,46 @@ function installAuth(app, testing) {
       req.headers["x-reader-token"] = process.env.STATION0_READER_TOKEN || "";
     }
     next();
+  });
+
+  app.get("/api/auth/accounts", (req, res) => {
+    if (!isAccountAdmin(req)) return res.sendStatus(403);
+    res.json({ accounts: [...accounts].map(([username, account]) => ({ username, role: account.role })) });
+  });
+
+  app.post("/api/auth/accounts", async (req, res) => {
+    if (!isAccountAdmin(req) || (!testing && !req.secure)) return res.sendStatus(403);
+    if (!req.is("application/json")) return res.sendStatus(415);
+    const username = typeof req.body?.username === "string" ? req.body.username.trim() : "";
+    const { password, role } = req.body || {};
+    if (!/^[A-Za-z0-9._-]{1,128}$/.test(username) || !["operator", "full"].includes(role)) {
+      return res.status(400).json({ message: "Choose a role and use letters, numbers, dots, underscores or hyphens in the username." });
+    }
+    if (typeof password !== "string" || password.length < 12 || Buffer.byteLength(password) > 72) {
+      return res.status(400).json({ message: "Use a password with at least 12 characters and at most 72 UTF-8 bytes." });
+    }
+    const exists = () => [...accounts.keys()].some((user) => user.toLowerCase() === username.toLowerCase());
+    if (exists()) return res.status(409).json({ message: "That username is already in use." });
+    const account = { hash: await bcrypt.hash(password, 12), role };
+    if (exists()) return res.status(409).json({ message: "That username is already in use." });
+
+    const updated = new Map(managedAccounts).set(username, account);
+    const temporaryFile = `${accountsFile}.${randomBytes(8).toString("hex")}.tmp`;
+    try {
+      writeFileSync(temporaryFile, JSON.stringify(Object.fromEntries(updated), null, 2) + "\n", {
+        mode: 0o600, flag: "wx",
+      });
+      renameSync(temporaryFile, accountsFile);
+    } catch (error) {
+      if (existsSync(temporaryFile)) {
+        try { unlinkSync(temporaryFile); } catch (cleanupError) { console.error("[ACCOUNTS CLEANUP]", cleanupError.code); }
+      }
+      console.error("[ACCOUNTS SAVE]", error.code);
+      return res.status(500).json({ message: "Could not save the account. Check that the backend can write to its account file." });
+    }
+    managedAccounts.set(username, account);
+    accounts.set(username, account);
+    res.status(201).json({ username, role });
   });
 }
 
